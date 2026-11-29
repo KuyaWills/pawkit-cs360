@@ -873,6 +873,51 @@ tr.wrow .readmsg{color:var(--brand);font-size:12px;font-weight:700;margin-left:6
     <div id="ccBody"></div>
   </section>
 
+  <!-- 8AM TASKS ASSIGNMENT -->
+  <section data-panel="eightam">
+    <div class="card">
+      <h2>8AM Tasks Assignment</h2>
+      <p class="pm-lead">Every WhatsApp chat that came in overnight (10pm to 8am) and has no reply from a person becomes a task in Zoho, assigned to the CS agents on shift. From the start date below, the list is no longer posted in the Main line CS group. Agents get a WhatsApp message and everyone gets the full list by email.</p>
+      <p class="sub"><span class="pill warn">Not live yet</span> Start date: to be confirmed. The WhatsApp message to agents starts once Meta approves the message template.</p>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h2>What you get at 8am</h2>
+        <ul class="pm-list">
+          <li><b>WhatsApp message (agents on shift):</b> from the Pawkit line, with how many overnight chats are yours and how many are urgent.</li>
+          <li><b>Email (everyone):</b> the full list. Every chat, who owns it, urgent ones first, with a link to each task. To: Winchelle, Dimple, Stephanie, Quynh, Kath, Vionn and Micole. CC: Vince and Charlene.</li>
+          <li><b>Task Tracker:</b> your tasks are under your name, same as today.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>What to do</h2>
+        <ul class="pm-list">
+          <li>Reply to the customer in WhatsApp.</li>
+          <li>Then set the task to <b>Completed</b> in the <a href="https://sheet.zoho.com/sheet/open/tko7sec1c5637ff57431893a9c23889772f07" target="_blank" rel="noopener">Task Tracker</a>.</li>
+          <li><b>Out today?</b> File it in Ops360 › Workforce › Time Off before 7:45am, so your chats go to someone on shift.</li>
+          <li>Chats are shared out to the agents on shift, fewest open WhatsApp tasks first. Urgent chats (sick pet, emergency, complaint, refund, cancel) are marked High.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Announcement</h2>
+      <p class="sub">The message for the Main line CS group.</p>
+      <div style="white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;max-width:70ch;font-size:15px;line-height:1.5">📣 <b>Change to the 8am WhatsApp list</b>
+
+From [start date], the overnight WhatsApp list will no longer be posted in this group. Instead:
+
+1. <b>WhatsApp DM:</b> if you're on shift, the Pawkit line will message you at 8am with how many overnight chats are yours (and how many are urgent).
+2. <b>Email:</b> the full list goes to everyone at 8am: every chat, who owns it, urgent ones first, with a link to each task.
+
+How to work them stays the same: reply in WhatsApp, then set the task to Completed in the Task Tracker:
+<a href="https://sheet.zoho.com/sheet/open/tko7sec1c5637ff57431893a9c23889772f07" target="_blank" rel="noopener">sheet.zoho.com/sheet/open/tko7sec1c…</a>
+
+<b>Out today?</b> Please file it in Ops360 (Time Off) before 7:45am so your chats go to someone on shift.
+
+@Vionn @Micole: please reply with the email address you'd like the list sent to. Thank you! 🙏</div>
+    </div>
+  </section>
+
   <footer id="foot"></footer>
  </div>
 </div>
@@ -1135,7 +1180,7 @@ function init(data){
   const TABS=[...document.querySelectorAll('#tabs button')];
   // Two main tabs are groups with sub-tabs. The old links (#schedule, #leave, #whatsapp, #tasks, #complaints)
   // open the matching sub-tab, and each group remembers the sub-tab last opened.
-  const GROUPS={workforce:[['schedule','Schedule'],['leave','Time Off']], service:[['whatsapp','WhatsApp Inquiries'],['tasks','Agent Tasks'],['complaints','Customer Complaints'],['csconnect','CS Connect']], providers:[['provider','Live Status'],['jobs','Job Requests'],['satisfaction','Service Satisfaction'],['manual','Manual']]};
+  const GROUPS={workforce:[['schedule','Schedule'],['leave','Time Off']], service:[['whatsapp','WhatsApp Inquiries'],['tasks','Agent Tasks'],['eightam','8AM Tasks Assignment'],['complaints','Customer Complaints'],['csconnect','CS Connect']], providers:[['provider','Live Status'],['jobs','Job Requests'],['satisfaction','Service Satisfaction'],['manual','Manual']]};
   const SUB={workforce:'schedule',service:'whatsapp',providers:'provider'};
   const groupOf=p=>Object.keys(GROUPS).find(g=>GROUPS[g].some(x=>x[0]===p));
   const ALONE={request:'leave'};   // a page of its own that belongs under a sub-tab
