@@ -875,47 +875,68 @@ tr.wrow .readmsg{color:var(--brand);font-size:12px;font-weight:700;margin-left:6
 
   <!-- 8AM TASKS ASSIGNMENT -->
   <section data-panel="eightam">
+    <div class="tiles" id="eaTiles"></div>
     <div class="card">
+      <div class="board-head">
+        <div><h2>WhatsApp chats not answered</h2><p class="sub" style="margin:0">Every open WhatsApp reply task: overnight ones from the 8am list and daytime ones from the hourly check. Click a name to open the task in Zoho, or WhatsApp to open the chat.</p><p class="sub" id="eaNote" style="margin:4px 0 0"></p></div>
+        <div class="board-tools">
+          <input id="eaSearch" type="search" placeholder="Search chats" aria-label="Search chats">
+          <select id="eaOwner" aria-label="Filter by owner"><option value="">Everyone</option></select>
+          <select id="eaStatus" aria-label="Filter by status"><option value="">Any open status</option></select>
+          <select id="eaSrc" aria-label="Filter by source"><option value="">Overnight and daytime</option><option value="night">Overnight (8am list)</option><option value="day">Daytime (hourly)</option></select>
+        </div>
+      </div>
+      <div class="tablewrap"><table id="eaTable"></table></div>
+    </div>
+    <div class="card">
+      <h2>Overnight tasks: month to date</h2>
+      <p class="sub">Tasks made by the 8am list since the 1st of this month. Resolved = Completed or Cancelled. Same day = resolved on the day it was made.</p>
+      <div class="tablewrap"><table id="eaMtd"></table></div>
+    </div>
+    <details class="card fold" id="eaHow">
+      <summary><h2>How the 8am list works, and the announcement</h2><span class="foldhint"></span></summary>
+      <div>
       <h2>8AM Tasks Assignment</h2>
       <p class="pm-lead">Every WhatsApp chat that came in overnight (10pm to 8am) and has no reply from a person becomes a task in Zoho, assigned to the CS agents on shift. From the start date below, the list is no longer posted in the Main line CS group. Agents get a WhatsApp message and everyone gets the full list by email.</p>
       <p class="sub"><span class="pill warn">Not live yet</span> Start date: to be confirmed. The WhatsApp message to agents starts once Meta approves the message template.</p>
-    </div>
-    <div class="two">
-      <div class="card">
-        <h2>What you get at 8am</h2>
-        <ul class="pm-list">
-          <li><b>WhatsApp message (agents on shift):</b> from the Pawkit line, with how many overnight chats are yours and how many are urgent.</li>
-          <li><b>Email (everyone):</b> the full list. Every chat, who owns it, urgent ones first, with a link to each task. To: Winchelle, Dimple, Stephanie, Quynh, Kath, Vionn and Micole. CC: Vince and Charlene.</li>
-          <li><b>Task Tracker:</b> your tasks are under your name, same as today.</li>
-        </ul>
       </div>
-      <div class="card">
-        <h2>What to do</h2>
-        <ul class="pm-list">
-          <li>Reply to the customer in WhatsApp.</li>
-          <li>Then set the task to <b>Completed</b> in the <a href="https://sheet.zoho.com/sheet/open/tko7sec1c5637ff57431893a9c23889772f07" target="_blank" rel="noopener">Task Tracker</a>.</li>
-          <li><b>Out today?</b> File it in Ops360 › Workforce › Time Off before 7:45am, so your chats go to someone on shift.</li>
-          <li>Chats are shared out to the agents on shift, fewest open WhatsApp tasks first. Urgent chats (sick pet, emergency, complaint, refund, cancel) are marked High.</li>
-        </ul>
+      <div class="two">
+      <div>
+      <h2>What you get at 8am</h2>
+      <ul class="pm-list">
+      <li><b>WhatsApp message (agents on shift):</b> from the Pawkit line, with how many overnight chats are yours and how many are urgent.</li>
+      <li><b>Email (everyone):</b> the full list. Every chat, who owns it, urgent ones first, with a link to each task. To: Winchelle, Dimple, Stephanie, Quynh, Kath, Vionn and Micole. CC: Vince and Charlene.</li>
+      <li><b>Task Tracker:</b> your tasks are under your name, same as today.</li>
+      </ul>
       </div>
-    </div>
-    <div class="card">
+      <div>
+      <h2>What to do</h2>
+      <ul class="pm-list">
+      <li>Reply to the customer in WhatsApp.</li>
+      <li>Then set the task to <b>Completed</b> in the <a href="https://sheet.zoho.com/sheet/open/tko7sec1c5637ff57431893a9c23889772f07" target="_blank" rel="noopener">Task Tracker</a>.</li>
+      <li><b>Out today?</b> File it in Ops360 › Workforce › Time Off before 7:45am, so your chats go to someone on shift.</li>
+      <li>Chats are shared out to the agents on shift, fewest open WhatsApp tasks first. Urgent chats (sick pet, emergency, complaint, refund, cancel) are marked High.</li>
+      </ul>
+      </div>
+      </div>
+      <div>
       <h2>Announcement</h2>
       <p class="sub">The message for the Main line CS group.</p>
       <div style="white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;max-width:70ch;font-size:15px;line-height:1.5">📣 <b>Change to the 8am WhatsApp list</b>
 
-From [start date], the overnight WhatsApp list will no longer be posted in this group. Instead:
+      From [start date], the overnight WhatsApp list will no longer be posted in this group. Instead:
 
-1. <b>WhatsApp DM:</b> if you're on shift, the Pawkit line will message you at 8am with how many overnight chats are yours (and how many are urgent).
-2. <b>Email:</b> the full list goes to everyone at 8am: every chat, who owns it, urgent ones first, with a link to each task.
+      1. <b>WhatsApp DM:</b> if you're on shift, the Pawkit line will message you at 8am with how many overnight chats are yours (and how many are urgent).
+      2. <b>Email:</b> the full list goes to everyone at 8am: every chat, who owns it, urgent ones first, with a link to each task.
 
-How to work them stays the same: reply in WhatsApp, then set the task to Completed in the Task Tracker:
-<a href="https://sheet.zoho.com/sheet/open/tko7sec1c5637ff57431893a9c23889772f07" target="_blank" rel="noopener">sheet.zoho.com/sheet/open/tko7sec1c…</a>
+      How to work them stays the same: reply in WhatsApp, then set the task to Completed in the Task Tracker:
+      <a href="https://sheet.zoho.com/sheet/open/tko7sec1c5637ff57431893a9c23889772f07" target="_blank" rel="noopener">sheet.zoho.com/sheet/open/tko7sec1c…</a>
 
-<b>Out today?</b> Please file it in Ops360 (Time Off) before 7:45am so your chats go to someone on shift.
+      <b>Out today?</b> Please file it in Ops360 (Time Off) before 7:45am so your chats go to someone on shift.
 
-@Vionn @Micole: please reply with the email address you'd like the list sent to. Thank you! 🙏</div>
-    </div>
+      @Vionn @Micole: please reply with the email address you'd like the list sent to. Thank you! 🙏</div>
+      </div>
+    </details>
   </section>
 
   <footer id="foot"></footer>
@@ -1221,7 +1242,7 @@ function init(data){
     { const bm=balCheck(w,$('lvType').value,f,t,part); if(bm){ e.preventDefault(); err.textContent=bm; return; } }
     { const fl=$('lvDoc').files[0]; if(!fl&&$('lvType').value==='Sick leave'){ e.preventDefault(); err.textContent='Attach the medical certificate (MC), a photo or PDF, for sick leave.'; return; } if(fl&&fl.size>10*1024*1024){ e.preventDefault(); err.textContent='That file is over 10 MB. Attach a smaller photo or PDF.'; return; } }
     const z=d=>{const x=dparts(d);return MON[x.getUTCMonth()]+' '+x.getUTCDate()+', '+x.getUTCFullYear();};
-    $('lvFromZ').value=z(f); $('lvToZ').value=z(t); $('lvName').value=(w+' - '+$('lvType').value+' - '+z(f)).slice(0,80)+(part?' (half day, '+part+')':''); });   /* the half-day words in the record name are how the refresh knows */ ['ctKind','ctMin'].forEach(i=>$(i).addEventListener('change',renderContacts)); $('ctSearch').addEventListener('input',renderContacts); document.querySelectorAll('#bkRange button').forEach(b=>b.addEventListener('click',()=>setRange(b.dataset.r))); $('bkDate').addEventListener('change',e=>{if(e.target.value){BK_DAY=e.target.value; renderBookings(BK_DAY);}}); $('bkPrev').addEventListener('click',()=>bkStep(-1)); $('bkNext').addEventListener('click',()=>bkStep(1)); $('bkToday').addEventListener('click',()=>{BK_DAY=sgNow().day; renderBookings(BK_DAY);}); $('tkSearch').addEventListener('input',renderBoard); $('tkOwner').addEventListener('change',renderBoard); $('cpFilter').addEventListener('change',()=>{renderComplaints(); document.querySelectorAll('#cpTiles .tile.click').forEach(x=>x.classList.toggle('on',x.dataset.f===$('cpFilter').value));}); $('xFilter').addEventListener('change',renderStock);
+    $('lvFromZ').value=z(f); $('lvToZ').value=z(t); $('lvName').value=(w+' - '+$('lvType').value+' - '+z(f)).slice(0,80)+(part?' (half day, '+part+')':''); });   /* the half-day words in the record name are how the refresh knows */ ['ctKind','ctMin'].forEach(i=>$(i).addEventListener('change',renderContacts)); $('ctSearch').addEventListener('input',renderContacts); document.querySelectorAll('#bkRange button').forEach(b=>b.addEventListener('click',()=>setRange(b.dataset.r))); $('bkDate').addEventListener('change',e=>{if(e.target.value){BK_DAY=e.target.value; renderBookings(BK_DAY);}}); $('bkPrev').addEventListener('click',()=>bkStep(-1)); $('bkNext').addEventListener('click',()=>bkStep(1)); $('bkToday').addEventListener('click',()=>{BK_DAY=sgNow().day; renderBookings(BK_DAY);}); $('tkSearch').addEventListener('input',renderBoard); ['eaSearch'].forEach(i=>$(i).addEventListener('input',renderEightAm)); ['eaOwner','eaStatus','eaSrc'].forEach(i=>$(i).addEventListener('change',renderEightAm)); $('tkOwner').addEventListener('change',renderBoard); $('cpFilter').addEventListener('change',()=>{renderComplaints(); document.querySelectorAll('#cpTiles .tile.click').forEach(x=>x.classList.toggle('on',x.dataset.f===$('cpFilter').value));}); $('xFilter').addEventListener('change',renderStock);
   showUpdated();
   try{ render(sel.value); }
   finally{ pullLive(); setInterval(showUpdated,30*1000);
@@ -1596,6 +1617,7 @@ function render(day){
   ownSel.innerHTML='<option value="">Everyone</option>'+owners.map(o=>`<option${o===cur?' selected':''}>${esc(o)}</option>`).join('');
   renderBoard();
   renderClosure();
+  renderEightAm();
 
   // ---- provider status: each visit's step, worked out from Booking Status, the provider and the clock ----
   { const pd=PS_TOM?addDays(now.day,1):day, nowM=pd<now.day?1e6:pd>now.day?-1e6:now.min, isT=pd===now.day;
@@ -1852,6 +1874,39 @@ function renderClosure(){
 }
 document.addEventListener('click',e=>{ const a=e.target.closest('#crRange button'), b=e.target.closest('#crScope button'); if(a){ CR_RANGE=a.dataset.cr; renderClosure(); } else if(b){ CR_SCOPE=b.dataset.cs; renderClosure(); } });
 
+// ---- 8AM Tasks Assignment: open WhatsApp reply tasks + overnight month-to-date resolution (29 Nov 2026) ----
+function eaNight(t){ const d=t.desc||''; return /8:00 AM after-hours WhatsApp digest|8am WhatsApp list|Overnight WhatsApp with no reply/i.test(d)||/^(Paw-paw|Pawzie)/.test(t.wait||''); }
+function eaCame(t){ const m=(t.desc||'').match(/Came in: ([^\n]+?)(?:\s+\(URGENT\))?(?:\n|$)/); return m?m[1].trim():''; }
+function renderEightAm(){
+  if(!$('eaTable')) return;
+  const now=sgNow(), OPEN=t=>!['Completed','Cancelled','Deferred'].includes(t.s);
+  const WA=(D.tasks||[]).filter(t=>/^WhatsApp reply/.test(t.sub||''));
+  const open=WA.filter(OPEN);
+  const mStart=now.day.slice(0,8)+'01';
+  const night=WA.filter(t=>eaNight(t)&&dayOf(t.c)>=mStart);
+  const res=night.filter(t=>!OPEN(t)), same=res.filter(t=>dayOf(t.cl||t.m)===dayOf(t.c));
+  const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+  const nOpen=open.filter(eaNight), urg=open.filter(t=>t.pr==='High');
+  const tile=(k,v,d)=>`<div class="tile"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d||'')}</div></div>`;
+  $('eaTiles').innerHTML=tile('Chats not answered',open.length,nOpen.length+' overnight, '+(open.length-nOpen.length)+' daytime')+tile('Urgent',urg.length,'open, High priority')+tile('Overnight tasks this month',night.length,'since '+fmtDay(mStart))+tile('Resolution rate (MTD)',pct(res.length,night.length),res.length+' of '+night.length+' resolved')+tile('Same-day resolution (MTD)',pct(same.length,night.length),same.length+' resolved the day they were made');
+  // filters
+  const fill=(id,vals,first)=>{const sel=$(id),cur=sel.value; sel.innerHTML=`<option value="">${first}</option>`+vals.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');};
+  fill('eaOwner',[...new Set(open.map(t=>t.own).filter(Boolean))].sort(),'Everyone');
+  fill('eaStatus',[...new Set(open.map(t=>t.s||'No status'))].sort(),'Any open status');
+  const q=($('eaSearch').value||'').toLowerCase(), who=$('eaOwner').value, st=$('eaStatus').value, src=$('eaSrc').value;
+  const rows=open.filter(t=>(!who||t.own===who)&&(!st||(t.s||'No status')===st)&&(!src||(src==='night')===eaNight(t))&&(!q||[t.sub,t.who,t.own,t.s,t.tel,t.desc].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(b.pr==='High')-(a.pr==='High')||String(a.c).localeCompare(String(b.c)));
+  const ago=c=>{const h=Math.floor((Date.now()-Date.parse(c))/3600e3); return h<1?'under 1 h':h<48?h+' h':Math.floor(h/24)+' days';};
+  const Z='https://crm.zoho.com/crm/org897178504/tab/Tasks/';
+  $('eaNote').textContent=rows.length===open.length?'':'Showing '+rows.length+' of '+open.length+'.';
+  $('eaTable').innerHTML='<thead><tr><th>Customer</th><th>Came in</th><th>Owner</th><th>Status</th><th>Open for</th><th>Source</th><th></th></tr></thead><tbody>'+
+    (rows.length?rows.map(t=>{const nm=(t.sub||'').replace(/^WhatsApp reply\s*[–-]\s*/,''); return `<tr><td>${t.pr==='High'?'🚨 ':''}<a href="${Z+esc(t.id)}" target="_blank" rel="noopener">${esc(nm)}</a></td><td>${esc(eaCame(t)||fmtDay(dayOf(t.c)))}</td><td>${esc(t.own||'')}</td><td><span class="pill ${/wait/i.test(t.s||'')?'warn':t.s==='In Progress'?'brand':''}">${esc(t.s||'No status')}</span></td><td>${esc(ago(t.c))}</td><td>${eaNight(t)?'Overnight':'Daytime'}</td><td>${t.tel?`<a href="https://wa.me/${esc(t.tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</td></tr>`;}).join(''):'<tr><td colspan="7" class="sub">No open WhatsApp reply tasks match. 🎉</td></tr>')+'</tbody>';
+  // month to date by owner
+  const by={}; night.forEach(t=>{const o=t.own||'No owner'; (by[o]=by[o]||{n:0,r:0,s:0,o:0}); by[o].n++; if(!OPEN(t)){by[o].r++; if(dayOf(t.cl||t.m)===dayOf(t.c)) by[o].s++;} else by[o].o++;});
+  const rowsM=Object.entries(by).sort((a,b)=>b[1].n-a[1].n);
+  $('eaMtd').innerHTML='<thead><tr><th>Owner</th><th>Overnight tasks</th><th>Resolved</th><th>Resolution rate</th><th>Same day</th><th>Still open</th></tr></thead><tbody>'+
+    (rowsM.length?rowsM.map(([o,v])=>`<tr><td>${esc(o)}</td><td>${v.n}</td><td>${v.r}</td><td><b>${pct(v.r,v.n)}</b></td><td>${pct(v.s,v.n)}</td><td>${v.o}</td></tr>`).join('')+`<tr><td><b>All</b></td><td><b>${night.length}</b></td><td><b>${res.length}</b></td><td><b>${pct(res.length,night.length)}</b></td><td><b>${pct(same.length,night.length)}</b></td><td><b>${night.length-res.length}</b></td></tr>`:'<tr><td colspan="6" class="sub">No overnight tasks yet this month.</td></tr>')+'</tbody>';
+}
 function renderBoard(){
   const now=sgNow(), q=($('tkSearch').value||'').toLowerCase(), who=$('tkOwner').value;
   const since14=addDays(now.day,-14);
