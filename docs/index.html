@@ -135,6 +135,7 @@ section[data-panel].active{display:block}
 .tl .bar{position:absolute;top:8px;height:18px;border-radius:5px;background:var(--brand);color:#fff;font-size:11.5px;line-height:18px;padding:0 6px;overflow:hidden;white-space:nowrap}
 .tl .bar.mgr{background:var(--ink3)}
 .tl .bar.out{background:var(--bad)}
+.tl .bar.lv{background:#d6ebff;color:#1d4f7a;border:1px solid #9ccaf2;line-height:16px}   /* approved time off: planned hours, not lost hours */
 .tl .bar.unk{background:repeating-linear-gradient(45deg,var(--brand-soft) 0 6px,transparent 6px 12px);color:var(--ink2);border:1px dashed var(--brand)}
 .tl .tag{position:absolute;top:8px;left:0;font-size:12px;color:var(--ink3);line-height:18px}
 .tl .hours{position:relative;height:20px}
@@ -426,6 +427,7 @@ tr.wrow .readmsg{color:var(--brand);font-size:12px;font-weight:700;margin-left:6
       <p class="sub">Each bar is a shift, Singapore time, 7am to 11pm. The red line is the time now. The bottom rows count CS agents, Ops agents and all agents on shift each half hour.</p>
       <div class="rangebar" style="margin:6px 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><div class="seg" role="group" aria-label="Day" id="wkDays"></div></div>
       <div class="tablewrap"><div id="timeline"></div></div>
+      <div class="legend" style="margin-top:8px"><span><i style="background:var(--brand)"></i>On shift</span><span><i style="background:#d6ebff;border:1px solid #9ccaf2"></i>Approved time off (planned hours, not lost)</span><span><i style="background:var(--bad)"></i>Out, pending approval</span></div>
     </div>
     <div class="card">
       <h2>Week schedule</h2>
@@ -1333,11 +1335,23 @@ async function pullLiveOnce(){
 const isHalf=l=>(!!l.half||/^half day/i.test(l.note||''))&&(l.to||l.from)===l.from;   // a one-day request whose note starts "Half day": the person still works the hours in the schedule
 // a one-day request whose note starts "Partial day": a full day of credit, but the person still works the hours left in the schedule
 const isPartial=l=>/^partial day/i.test(l.note||'')&&(l.to||l.from)===l.from;
-function applyLeave(){
+// LV_ORIG keeps the shift a person was scheduled for before time off replaced it, so the timeline can draw those hours in light blue
+let LV_ORIG={};
+function applyLeave(){ LV_ORIG={};
   (D.leave||[]).filter(l=>l.status==='Approved'&&l.name&&l.from&&!isHalf(l)&&!isPartial(l)).forEach(l=>{
-    for(let d=l.from, n=0; d<=(l.to||l.from)&&n<120; d=addDays(d,1), n++){ const r=CFG.roster&&CFG.roster[d]; if(r&&(l.name in r)) r[l.name]=/^(Sick|Outpatient|Hospitali[sz]ation)/i.test(l.type||'')?'SICK':'LEAVE'; }
+    for(let d=l.from, n=0; d<=(l.to||l.from)&&n<120; d=addDays(d,1), n++){ const r=CFG.roster&&CFG.roster[d]; if(r&&(l.name in r)&&!['LEAVE','SICK'].includes(r[l.name])) LV_ORIG[d+'|'+l.name]=r[l.name]; if(r&&(l.name in r)) r[l.name]=/^(Sick|Outpatient|Hospitali[sz]ation)/i.test(l.type||'')?'SICK':'LEAVE'; }
   });
 }
+// "9am" / "5:30pm" -> "09:00" / "17:30"
+const to24=x=>{ const m=String(x||'').trim().toLowerCase().match(/^(\d{1,2})(?:[:.](\d\d))?\s*([ap])\.?m\.?$/); if(!m) return null; let h=+m[1]%12; if(m[3]==='p') h+=12; return String(h).padStart(2,'0')+':'+(m[2]||'00'); };
+// approved time off on a day, as hour blocks: the "off 9am to 5:30pm" hours in the note (partial / half days), else the shift it replaced
+function leaveBlocks(name,day){ const out=[];
+  (D.leave||[]).filter(l=>l.status==='Approved'&&l.name===name&&l.from&&l.from<=day&&day<=(l.to||l.from)).forEach(l=>{
+    const lab=l.type||'Time off', m=String(l.note||'').match(/\boff\s+(?:from\s+)?(\d{1,2}(?:[:.]\d\d)?\s*[ap]\.?m\.?)\s*(?:to|until|till|-|–)\s*(\d{1,2}(?:[:.]\d\d)?\s*[ap]\.?m\.?)/i);
+    if(m&&to24(m[1])&&to24(m[2])&&to24(m[1])<to24(m[2])){ out.push({a:to24(m[1]),b:to24(m[2]),lab}); return; }
+    if(isHalf(l)||isPartial(l)) return;
+    (o=>shiftHours(isOut(o)?outBase(o):o))(LV_ORIG[day+'|'+name]).forEach(([a,b])=>out.push({a,b,lab})); });
+  return out; }
 function shiftHours(code){const c=(CFG.shift_codes||{})[code];return (c&&c.hours)||[];}
 // "OUT:AM" = scheduled AM but not present, and the time off is not filed or approved yet (typed "AM OUT" in the sheet).
 // It has no hours, so every count treats the person as not on shift; the shift is drawn in red instead of green.
@@ -1541,7 +1555,8 @@ function render(day){
     if(isOut(code)) bars=shiftHours(outBase(code)).map(([a,b])=>`<div class="bar out" style="left:${pct(toMin(a))}%;width:${pct(toMin(b))-pct(toMin(a))}%" title="${esc(p.name)}: scheduled ${esc(t12(a))}–${esc(t12(b))}, ${OUT_TXT}">${esc(outBase(code))} ${esc(t12(a))}–${esc(t12(b))} · out, pending approval</div>`).join('');
     else if(hrs.length) bars=hrs.map(([a,b])=>`<div class="bar ${p.agent?'':'mgr'}" style="left:${pct(toMin(a))}%;width:${pct(toMin(b))-pct(toMin(a))}%" title="${esc(p.name)}: ${esc(t12(a))}–${esc(t12(b))}">${esc(code)} ${esc(t12(a))}–${esc(t12(b))}</div>`).join('');
     else if(code==='ON') bars=`<div class="bar unk" style="left:${pct(9*60)}%;width:${pct(18*60)-pct(9*60)}%">Working, hours not set</div>`;
-    else bars=`<div class="tag" style="left:8px">${esc(code?codeLabel(code,p):'Not on the schedule')}</div>`;
+    else if(!leaveBlocks(p.name,sd).length) bars=`<div class="tag" style="left:8px">${esc(code?codeLabel(code,p):'Not on the schedule')}</div>`;
+    bars+=leaveBlocks(p.name,sd).map(({a,b,lab})=>`<div class="bar lv" style="left:${pct(toMin(a))}%;width:${pct(toMin(b))-pct(toMin(a))}%" title="${esc(p.name)}: ${esc(lab)}, approved, ${esc(t12(a))}–${esc(t12(b))}. Planned time off, not lost hours.">${esc(lab)} ${esc(t12(a))}–${esc(t12(b))}</div>`).join('');
     tl+=`<div class="row"><div class="name">${esc(p.name)}<small>${esc(p.role)}</small></div><div class="track">${grid()}${bars}</div></div>`;
   });
   TEAMS.forEach(([lbl,grp])=>{ const cap=Math.min(3,grp.length);   // green once the whole team, or three people, are on
