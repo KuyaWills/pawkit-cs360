@@ -1374,8 +1374,12 @@ function onAt(code,min){return shiftHours(code).some(([a,b])=>min>=toMin(a)&&min
 // ---- Training tab: videos with Played (90% watched) + Understood ticks, saved to Zoho through the web form "CS360 Training Ack" (module Training_Acks).
 // The record name carries everything: "Agent - Title [key] - Played - Understood - 96%"; refresh.py brings the names back as D.train.
 const TRAININGS=[
-  {key:'vet-orders-1', title:'Vet orders in Zoho', sub:'New process, starting soon · for CS and Fulfillment · about 3 minutes', src:'vet-order-training.mp4?v=1', poster:'vet-order-training.jpg?v=1'},
-];
+  // newest first (sorted by date below); the newest card opens by itself, older ones are folded
+  {key:'vet-orders-1', date:'2026-11-30', title:'Vet orders in Zoho', sub:'New process, starting soon · for CS and Fulfillment · about 3 minutes', src:'vet-order-training.mp4?v=1', poster:'vet-order-training.jpg?v=1'},
+  {key:'provider-status-1', date:'2026-11-26', title:'Booking status updates (Provider Status)', sub:'How providers update each visit and what CS does with it · for CS and Ops · about 2 minutes', src:'booking-status-update-tour.mp4?v=3', poster:'booking-status-update-tour.jpg?v=3'},
+  {key:'task-tracker-1', date:'2026-11-20', title:'Using the Task Tracker', sub:'Filtering your tasks, changing status, required cells, adding a task · for CS · about 1½ minutes', src:'task-tracker-training.mp4?v=1', poster:'task-tracker-training.jpg'},
+  {key:'time-off-1', date:'2026-11-19', title:'Requesting time off', sub:'The Time Off form, leave credits and approvals · for everyone · about 1 minute', src:'time-off-training.mp4?v=2', poster:'time-off-training.jpg'},
+].sort((a,b)=>a.date<b.date?1:-1);
 const TR_WF={xnQsjsdp:'4cae7ff79d1ef036ac3b1635964325e7ee589663271307b329d0eb14570ae5f2', xmIwtLD:'9bd17507d594f27926acd99b6eee17a771ebd83a2a6f769d318ee64b1f959619276ad87d970e4da5b41ab8c39406d33c', actionType:'Q3VzdG9tTW9kdWxlMzI='};
 const TR_SEEN={};   // key -> Set of whole seconds actually played (skipping ahead does not count)
 const trLS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem('cs360tr:'+k); localStorage.setItem('cs360tr:'+k,v); }catch(e){ return null; } };
@@ -1387,9 +1391,10 @@ function renderTraining(){
   const people=[...new Set((CFG.people_all||CFG.people||[]).map(p=>p.name).filter(Boolean))];   // everyone, incl. schedule-only Fulfillment
   const acks=trAcks();
   if(!box.dataset.built){ box.dataset.built=1;
-    box.innerHTML=TRAININGS.map(T=>`<div class="card" id="tr-${T.key}">
-      <h2>${esc(T.title)}</h2><p class="sub">${esc(T.sub)}</p>
-      <video controls playsinline preload="metadata" poster="${T.poster}" src="${T.src}" data-k="${T.key}" style="width:100%;max-width:880px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block"></video>
+    box.innerHTML=TRAININGS.map((T,i)=>`<details class="card fold" id="tr-${T.key}"${i===0?' open':''}>
+      <summary><h2>${esc(T.title)}</h2><span class="pill trCount" style="margin-left:8px"></span><span class="sub" style="margin:0 0 0 8px">${esc(fmtDay(T.date))}</span><span class="foldhint"></span></summary>
+      <p class="sub">${esc(T.sub)}</p>
+      <video controls playsinline preload="${i===0?'metadata':'none'}" poster="${T.poster}" src="${T.src}" data-k="${T.key}" style="width:100%;max-width:880px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block"></video>
       <p class="sub" style="margin:8px 0 12px" id="trPct-${T.key}">Watched: 0%</p>
       <form class="lvform" action="https://crm.zoho.com/crm/WebForm" method="POST" target="trSink" enctype="multipart/form-data" accept-charset="UTF-8" data-k="${T.key}" style="max-width:640px">
         <input type="hidden" name="xnQsjsdp" value="${TR_WF.xnQsjsdp}"><input type="hidden" name="zc_gad" value=""><input type="hidden" name="xmIwtLD" value="${TR_WF.xmIwtLD}">
@@ -1401,9 +1406,11 @@ function renderTraining(){
         <button class="primary" type="submit">Submit</button>
         <div class="trMsg" role="alert" style="font-size:13px;grid-column:1/-1"></div>
       </form>
-      <h3 style="margin:16px 0 6px;font-size:15px">Who has done it</h3>
-      <div class="tablewrap"><table class="trDone"></table></div>
-    </div>`).join('');
+      <details class="trWhoBox" style="margin-top:16px">
+        <summary style="cursor:pointer;font-weight:700;font-size:15px;color:var(--head)"><span class="trWhoSum">Who has done it</span> <span style="font-size:13px;color:var(--brand);font-weight:700">(show / hide)</span></summary>
+        <div class="tablewrap" style="margin-top:8px"><table class="trDone"></table></div>
+      </details>
+    </details>`).join('');
     TRAININGS.forEach(T=>{ const card=$('tr-'+T.key), v=card.querySelector('video'), f=card.querySelector('form'), pl=f.querySelector('.trPlayed');
       const seen=TR_SEEN[T.key]=new Set(JSON.parse(trLS(T.key+':seen')||'[]')); let last=0;
       const upd=()=>{ const d=Math.ceil(v.duration||0); const pct=d?Math.min(100,Math.round(seen.size*100/d)):0; $('trPct-'+T.key).textContent='Watched: '+pct+'%'+(pct>=90?' ✓':' (Played ticks itself at 90%)'); if(pct>=90){ pl.disabled=false; pl.checked=true; } return pct; };
@@ -1431,7 +1438,9 @@ function renderTraining(){
       const st=a?`<span class="pill on">Done</span>`:pending?`<span class="pill brand">Sent, saving…</span>`:`<span class="pill warn">Not yet</span>`;
       const when=a&&a.t?esc(a.t.slice(8,10)+' '+MON[+a.t.slice(5,7)-1]+', '+t12(a.t.slice(11,16))):'';
       return `<tr><td>${esc(n)}</td><td>${st}</td><td>${a?(a.played?'✓':'–'):''}</td><td>${a?(a.understood?'✓':'–'):''}</td><td>${when}</td></tr>`; });
-    const done=people.filter(n=>A[n]).length;
+    const done=people.filter(n=>A[n]).length, notYet=people.filter(n=>!A[n]);
+    const cnt=card.querySelector('.trCount'); cnt.textContent=done+' of '+people.length+' done'; cnt.className='pill trCount '+(done===people.length&&people.length?'on':done?'warn':'bad');
+    card.querySelector('.trWhoSum').textContent='Who has done it: '+done+' of '+people.length+(notYet.length?' · not yet: '+notYet.join(', '):' · everyone');
     card.querySelector('.trDone').innerHTML=`<tr><th>Name</th><th>Status (${done} of ${people.length})</th><th>Played</th><th>Understood</th><th>When</th></tr>`+rows.join('');
   });
 }
