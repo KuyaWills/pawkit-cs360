@@ -1384,7 +1384,7 @@ function trAcks(){ const out={}; (D.train||[]).forEach(r=>{ const m=/^(.*?) - .*
   (out[k]=out[k]||{}); const prev=out[k][who]; if(!prev||(a.t||'')>(prev.t||'')) out[k][who]=a; }); return out; }
 function renderTraining(){
   const box=$('trList'); if(!box) return;
-  const people=(CFG.people_all||CFG.people||[]).filter(p=>!p.sched_only).map(p=>p.name);
+  const people=[...new Set((CFG.people_all||CFG.people||[]).map(p=>p.name).filter(Boolean))];   // everyone, incl. schedule-only Fulfillment
   const acks=trAcks();
   if(!box.dataset.built){ box.dataset.built=1;
     box.innerHTML=TRAININGS.map(T=>`<div class="card" id="tr-${T.key}">
