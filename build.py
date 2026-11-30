@@ -145,6 +145,7 @@ def main():
         "ratings": raw.get("ratings"),
         "credits": raw.get("credits"),
         "notice": raw.get("notice"),
+        "train": raw.get("train"),
         "jobs": raw.get("jobs"),
         "config": {k: v for k, v in cfg.items() if not k.startswith("_")},
         "payboy_synced": pb.get("synced"),

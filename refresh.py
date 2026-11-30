@@ -967,8 +967,17 @@ def main():
         print("WARNING job requests failed:", repr(e)[:160])
         jobs = None
 
+    # training acknowledgements from the Training tab (module Training_Acks, Zoho web form "CS360 Training Ack");
+    # the record name carries agent, training key and the two ticks: "Name - Title [key] - Played - Understood - 96%"
+    try:
+        train = [{"n": r.get("Name"), "t": r.get("Created_Time")}
+                 for r in z.all("select Name, Created_Time from Training_Acks where id is not null")]
+    except SystemExit as e:
+        print("WARNING training acknowledgements could not be read:", str(e)[:120])
+        train = None
+
     out = {"generated": now.isoformat(timespec="seconds"), "visits_until": end_vis, "jobs": jobs, "wa": wa, "wa_now": wa_now, "created": created, "visits": visits, "comp": comp, "cust": hist["cust"], "leave": leave,
-           "bal": bal, "tasks": tasks, "orders": orders, "app_orders": app_orders, "sheet_roster": sheet_roster(z), "tracker_rows": tracker_rows(z), "items": items, "inv": inv, "ratings": ratings, "credits": credits, "notice": notice, "owners": owners}
+           "bal": bal, "tasks": tasks, "orders": orders, "app_orders": app_orders, "sheet_roster": sheet_roster(z), "tracker_rows": tracker_rows(z), "items": items, "inv": inv, "ratings": ratings, "credits": credits, "notice": notice, "train": train, "owners": owners}
     tmp = os.path.join(HERE, "raw", "crm.json.tmp")
     with open(tmp, "w") as f:
         json.dump(out, f)

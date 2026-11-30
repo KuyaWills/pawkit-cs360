@@ -408,6 +408,7 @@ tr.wrow .readmsg{color:var(--brand);font-size:12px;font-weight:700;margin-left:6
     <button role="tab" data-tab="providers">Provider Status</button>
     <button role="tab" data-tab="orders">Orders</button>
     <button role="tab" data-tab="xero">Xero</button>
+    <button role="tab" data-tab="training">Training</button>
   </nav>
   <nav class="tabs" role="tablist" id="wfTabs" aria-label="Sections" style="display:none;margin-top:-6px"></nav>
   <div class="rangebar" id="csBar" style="display:none"><div class="seg" role="group" aria-label="Range" id="csRange"><button data-r="day">Day</button><button data-r="week">Week</button><button data-r="month">Month</button><button data-r="all">All</button></div>
@@ -834,6 +835,16 @@ tr.wrow .readmsg{color:var(--brand);font-size:12px;font-weight:700;margin-left:6
         </form>
       </div>
     </div>
+  </section>
+
+  <!-- TRAINING -->
+  <section data-panel="training">
+    <div class="card">
+      <h2>Training</h2>
+      <p class="sub">Watch each video to the end, then tick <b>Played</b> and <b>Understood</b> and press Submit. Played ticks itself once you have watched 90% of the video. Your answer is saved in Zoho (Training Acks) and shows in the list below within a few minutes.</p>
+    </div>
+    <div id="trList"></div>
+    <iframe name="trSink" title="Training form" style="display:none"></iframe>
   </section>
 
   <!-- COMPLAINTS -->
@@ -1360,6 +1371,70 @@ function codeLabel(code,p){ if(isOut(code)) return 'Out, pending approval (sched
 function hoursText(code){const h=shiftHours(code);return h.length?h.map(([a,b])=>t12(a)+'–'+t12(b)).join(', '):'';}
 function onAt(code,min){return shiftHours(code).some(([a,b])=>min>=toMin(a)&&min<toMin(b));}
 
+// ---- Training tab: videos with Played (90% watched) + Understood ticks, saved to Zoho through the web form "CS360 Training Ack" (module Training_Acks).
+// The record name carries everything: "Agent - Title [key] - Played - Understood - 96%"; refresh.py brings the names back as D.train.
+const TRAININGS=[
+  {key:'vet-orders-1', title:'Vet orders in Zoho', sub:'New process from Tue 1 Dec 2026 · for CS and Fulfillment · about 3 minutes', src:'vet-order-training.mp4?v=1', poster:'vet-order-training.jpg?v=1'},
+];
+const TR_WF={xnQsjsdp:'4cae7ff79d1ef036ac3b1635964325e7ee589663271307b329d0eb14570ae5f2', xmIwtLD:'9bd17507d594f27926acd99b6eee17a771ebd83a2a6f769d318ee64b1f959619276ad87d970e4da5b41ab8c39406d33c', actionType:'Q3VzdG9tTW9kdWxlMzI='};
+const TR_SEEN={};   // key -> Set of whole seconds actually played (skipping ahead does not count)
+const trLS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem('cs360tr:'+k); localStorage.setItem('cs360tr:'+k,v); }catch(e){ return null; } };
+function trAcks(){ const out={}; (D.train||[]).forEach(r=>{ const m=/^(.*?) - .*\[([^\]]+)\](.*)$/.exec(r.n||''); if(!m) return; const k=m[2], who=m[1].trim(), rest=m[3];
+  const a={who, played:/Played/.test(rest), understood:/Understood/.test(rest), pct:(/(\d+)%/.exec(rest)||[])[1], t:r.t};
+  (out[k]=out[k]||{}); const prev=out[k][who]; if(!prev||(a.t||'')>(prev.t||'')) out[k][who]=a; }); return out; }
+function renderTraining(){
+  const box=$('trList'); if(!box) return;
+  const people=(CFG.people_all||CFG.people||[]).filter(p=>!p.sched_only).map(p=>p.name);
+  const acks=trAcks();
+  if(!box.dataset.built){ box.dataset.built=1;
+    box.innerHTML=TRAININGS.map(T=>`<div class="card" id="tr-${T.key}">
+      <h2>${esc(T.title)}</h2><p class="sub">${esc(T.sub)}</p>
+      <video controls playsinline preload="metadata" poster="${T.poster}" src="${T.src}" data-k="${T.key}" style="width:100%;max-width:880px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block"></video>
+      <p class="sub" style="margin:8px 0 12px" id="trPct-${T.key}">Watched: 0%</p>
+      <form class="lvform" action="https://crm.zoho.com/crm/WebForm" method="POST" target="trSink" enctype="multipart/form-data" accept-charset="UTF-8" data-k="${T.key}" style="max-width:640px">
+        <input type="hidden" name="xnQsjsdp" value="${TR_WF.xnQsjsdp}"><input type="hidden" name="zc_gad" value=""><input type="hidden" name="xmIwtLD" value="${TR_WF.xmIwtLD}">
+        <input type="hidden" name="actionType" value="${TR_WF.actionType}"><input type="hidden" name="returnURL" value="https://cs360.pawkit.sg/#training">
+        <input type="hidden" name="NAME"><input type="text" name="aG9uZXlwb3Q" value="" style="display:none" tabindex="-1" autocomplete="off">
+        <label class="wide">Who<select class="trWho" required><option value="">Choose your name</option></select></label>
+        <label class="wide" style="flex-direction:row;align-items:center;gap:8px;font-weight:700"><input type="checkbox" class="trPlayed" disabled style="width:auto"> Played: I watched the whole video</label>
+        <label class="wide" style="flex-direction:row;align-items:center;gap:8px;font-weight:700"><input type="checkbox" class="trUnd" style="width:auto"> Understood: I know what to do from now on</label>
+        <button class="primary" type="submit">Submit</button>
+        <div class="trMsg" role="alert" style="font-size:13px;grid-column:1/-1"></div>
+      </form>
+      <h3 style="margin:16px 0 6px;font-size:15px">Who has done it</h3>
+      <div class="tablewrap"><table class="trDone"></table></div>
+    </div>`).join('');
+    TRAININGS.forEach(T=>{ const card=$('tr-'+T.key), v=card.querySelector('video'), f=card.querySelector('form'), pl=f.querySelector('.trPlayed');
+      const seen=TR_SEEN[T.key]=new Set(JSON.parse(trLS(T.key+':seen')||'[]')); let last=0;
+      const upd=()=>{ const d=Math.ceil(v.duration||0); const pct=d?Math.min(100,Math.round(seen.size*100/d)):0; $('trPct-'+T.key).textContent='Watched: '+pct+'%'+(pct>=90?' ✓':' (Played ticks itself at 90%)'); if(pct>=90){ pl.disabled=false; pl.checked=true; } return pct; };
+      v.addEventListener('timeupdate',()=>{ const c=v.currentTime; if(!v.seeking&&c>=last&&c-last<1.5) seen.add(Math.floor(c)); last=c; upd(); });
+      v.addEventListener('seeked',()=>{ last=v.currentTime; });
+      v.addEventListener('pause',()=>trLS(T.key+':seen',JSON.stringify([...seen])));
+      v.addEventListener('ended',()=>{ trLS(T.key+':seen',JSON.stringify([...seen])); upd(); });
+      v.addEventListener('loadedmetadata',upd);
+      const who=f.querySelector('.trWho'); who.value=trLS('who')||'';
+      f.addEventListener('submit',e=>{ const msg=f.querySelector('.trMsg'); msg.style.color='var(--bad)'; msg.textContent='';
+        const w=who.value, pct=upd();
+        if(!w){ e.preventDefault(); msg.textContent='Choose your name.'; return; }
+        if(!pl.checked){ e.preventDefault(); msg.textContent='Please watch the video to the end first (Played ticks itself at 90%).'; return; }
+        if(!f.querySelector('.trUnd').checked){ e.preventDefault(); msg.textContent='Tick Understood once you know what to do. Questions? Ask Vince first.'; return; }
+        f.querySelector('[name=NAME]').value=(w+' - '+T.title+' ['+T.key+'] - Played - Understood - '+pct+'%').slice(0,120);
+        trLS('who',w); trLS(T.key+':done',w+'|'+new Date().toISOString());
+        setTimeout(()=>{ msg.style.color='var(--good)'; msg.textContent='Thanks, '+w+'! Saved. It shows in the list below within a few minutes.'; renderTraining(); },400);
+      });
+    });
+  }
+  TRAININGS.forEach(T=>{ const card=$('tr-'+T.key); if(!card) return;
+    const who=card.querySelector('.trWho'); if(who.options.length!==people.length+1){ const cur=who.value||trLS('who')||''; who.innerHTML='<option value="">Choose your name</option>'+people.map(n=>`<option>${esc(n)}</option>`).join(''); who.value=cur; }
+    const A=acks[T.key]||{}, mine=(trLS(T.key+':done')||'').split('|');
+    const rows=people.map(n=>{ const a=A[n]; const pending=!a&&mine[0]===n;
+      const st=a?`<span class="pill on">Done</span>`:pending?`<span class="pill brand">Sent, saving…</span>`:`<span class="pill warn">Not yet</span>`;
+      const when=a&&a.t?esc(a.t.slice(8,10)+' '+MON[+a.t.slice(5,7)-1]+', '+t12(a.t.slice(11,16))):'';
+      return `<tr><td>${esc(n)}</td><td>${st}</td><td>${a?(a.played?'✓':'–'):''}</td><td>${a?(a.understood?'✓':'–'):''}</td><td>${when}</td></tr>`; });
+    const done=people.filter(n=>A[n]).length;
+    card.querySelector('.trDone').innerHTML=`<tr><th>Name</th><th>Status (${done} of ${people.length})</th><th>Played</th><th>Understood</th><th>When</th></tr>`+rows.join('');
+  });
+}
 function render(day){
   try{ csBarSync(); }catch(e){}   // the date bar follows the day the page now shows (it was filled once on open, before the day was set, so it showed an old date)
   const now=sgNow(); const isToday=day===now.day;
@@ -1631,6 +1706,7 @@ function render(day){
   renderBoard();
   renderClosure();
   renderEightAm();
+  try{ renderTraining(); }catch(e){ console.error(e); }
 
   // ---- provider status: each visit's step, worked out from Booking Status, the provider and the clock ----
   { const pd=PS_TOM?addDays(now.day,1):day, nowM=pd<now.day?1e6:pd>now.day?-1e6:now.min, isT=pd===now.day;
