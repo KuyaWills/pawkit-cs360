@@ -522,7 +522,7 @@ CS_ROSTER_INITIALS = {"Winchelle": "W", "Stephanie": "S", "Dimple": "D", "Quynh"
 
 
 def cs_roster_text(sheet, leave, today):
-    """'yyyy-MM-dd W:900-1730+2000-2200 D:800-1930;...' from yesterday to the end of the sheet. A day cell that is not
+    """'yyyy-MM-dd W:900-1730+2000-2200 D:800-1930;...' from yesterday for four weeks. A day cell that is not
     a shift with hours (OFF, LEAVE, SICK, COURSE, 'AM OUT') puts nobody on; approved full-day time off does the same
     even when the sheet cell was not changed."""
     try:
@@ -538,10 +538,11 @@ def cs_roster_text(sheet, leave, today):
         if l.get("status") == "Approved" and l.get("name") and l.get("from") and not l.get("half") and not note.startswith(("Half day", "Partial day")):
             off.append((l["name"], l["from"], l.get("to") or l["from"]))
     hm = lambda t: str(int(t[:2]) * 100 + int(t[3:5]))
-    start = (today - timedelta(days=1)).isoformat()
+    # a rolling four weeks: Zoho refuses a longer variable (413 at about 60 days), and it is rebuilt every refresh anyway
+    start, end = (today - timedelta(days=1)).isoformat(), (today + timedelta(days=27)).isoformat()
     rows = []
     for d in sorted(sheet or {}):
-        if d < start:
+        if d < start or d > end:
             continue
         parts = []
         for name, k in CS_ROSTER_INITIALS.items():
