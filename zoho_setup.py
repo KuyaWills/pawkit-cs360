@@ -14,7 +14,7 @@ import glob, json, os, re, subprocess, sys, time, urllib.error, urllib.parse, ur
 OUT = os.path.expanduser("~/.config/pawkit-cs360/zoho.json")
 DL = os.environ.get("ZOHO_SETUP_DIR") or os.path.expanduser("~/Downloads")
 WAIT = int(os.environ.get("ZOHO_SETUP_WAIT", "540"))
-NEED = ["ZohoCRM.coql.READ", "ZohoCRM.modules.READ", "ZohoCRM.users.READ", "ZohoSheet.dataAPI.READ"]
+NEED = ["ZohoCRM.coql.READ", "ZohoCRM.modules.READ", "ZohoCRM.users.READ", "ZohoSheet.dataAPI.READ", "ZohoCRM.settings.variables.ALL"]
 SHAPES = {
     "code": r"1000\.[0-9a-f]{20,}\.[0-9a-f]{20,}",
     "cid": r"1000\.[A-Z0-9]{20,}",

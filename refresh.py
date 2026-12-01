@@ -514,6 +514,83 @@ def sheet_roster(z):
 TRK_CACHE = os.path.join(HERE, "raw", "tracker_rows.json")
 
 
+# ---- CS_Roster: who is on shift, minute by minute, for the Zoho functions (Pawzie, task assignment) ----
+# Rebuilt from the Schedule Tracker sheet and written to the Zoho org variable only when it changes (1 call).
+CS_ROSTER_VAR = "6947079000026470491"
+CS_ROSTER_STATE = os.path.join(HERE, "raw", "cs_roster_state.json")
+CS_ROSTER_INITIALS = {"Winchelle": "W", "Stephanie": "S", "Dimple": "D", "Quynh": "Q", "Kath": "K", "Vionn": "N", "Micole": "M"}
+
+
+def cs_roster_text(sheet, leave, today):
+    """'yyyy-MM-dd W:900-1730+2000-2200 D:800-1930;...' from yesterday to the end of the sheet. A day cell that is not
+    a shift with hours (OFF, LEAVE, SICK, COURSE, 'AM OUT') puts nobody on; approved full-day time off does the same
+    even when the sheet cell was not changed."""
+    try:
+        with open(os.path.expanduser("~/.config/pawkit-cs360/config.json")) as f:
+            cfg = json.load(f)
+    except (OSError, ValueError):
+        return None
+    codes = cfg.get("shift_codes") or {}
+    alias = {"9AM-6PM": "OFFICE", **(cfg.get("_sheet_aliases") or {})}
+    off = []
+    for l in (leave or []) + [dict(r, status="Approved") for r in ((cfg.get("_payboy_leave") or {}).get("rows") or [])]:
+        note = str(l.get("note") or "")
+        if l.get("status") == "Approved" and l.get("name") and l.get("from") and not l.get("half") and not note.startswith(("Half day", "Partial day")):
+            off.append((l["name"], l["from"], l.get("to") or l["from"]))
+    hm = lambda t: str(int(t[:2]) * 100 + int(t[3:5]))
+    start = (today - timedelta(days=1)).isoformat()
+    rows = []
+    for d in sorted(sheet or {}):
+        if d < start:
+            continue
+        parts = []
+        for name, k in CS_ROSTER_INITIALS.items():
+            code = " ".join(str((sheet[d] or {}).get(name) or "").upper().split())
+            hrs = (codes.get(alias.get(code, code)) or {}).get("hours") or []
+            if not hrs or any(n == name and a <= d <= b for n, a, b in off):
+                continue
+            parts.append(k + ":" + "+".join(hm(a) + "-" + hm(b) for a, b in hrs))
+        rows.append(d + (" " + " ".join(parts) if parts else ""))
+    return ";".join(rows)
+
+
+def cs_roster_sync(z, sheet, leave, today):
+    """Writes CS_Roster when the sheet-built text differs from what was last written. Never writes a roster that
+    does not cover today plus a week (a failed sheet read must not wipe it). Set CS_ROSTER_DRY=1 to only report."""
+    text = cs_roster_text(sheet, leave, today)
+    if not text:
+        return
+    days = [r[:10] for r in text.split(";")]
+    if today.isoformat() not in days or len(days) < 8:
+        print("WARNING CS_Roster not rebuilt: the sheet covers only %d days from yesterday" % len(days))
+        return
+    try:
+        with open(CS_ROSTER_STATE) as f:
+            st = json.load(f)
+    except (OSError, ValueError):
+        st = {}
+    if st.get("text") == text or (st.get("failed") == text and time.time() - st.get("at", 0) < 3600):
+        return
+    if os.environ.get("CS_ROSTER_DRY"):
+        print("CS_Roster would be updated (%d days, to %s)" % (len(days), days[-1]))
+        return
+    body = json.dumps({"variables": [{"id": CS_ROSTER_VAR, "value": text}]}).encode()
+    req = urllib.request.Request(z.api + "/crm/v8/settings/variables/" + CS_ROSTER_VAR, data=body, method="PUT",
+                                 headers={"Authorization": "Zoho-oauthtoken " + z.token(), "Content-Type": "application/json"})
+    Zoho.calls["n"] += 1
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            ok = b"SUCCESS" in r.read()
+        why = "" if ok else "Zoho did not confirm"
+    except urllib.error.HTTPError as e:
+        ok, why = False, "%s %s" % (e.code, e.read()[:120].decode("utf-8", "replace"))
+    except Exception as e:
+        ok, why = False, type(e).__name__
+    with open(CS_ROSTER_STATE, "w") as f:
+        json.dump({"text": text, "at": time.time()} if ok else {"text": st.get("text"), "failed": text, "at": time.time(), "why": why}, f)
+    print("CS_Roster updated in Zoho (%d days, to %s)" % (len(days), days[-1]) if ok else "WARNING CS_Roster NOT updated: " + why)
+
+
 def tracker_rows(z):
     """{task id: row number} from the Task Tracker sheet (tab Tasks, column headed "Record ID"), so the page can link
     each task to its row. Read at most every 5 minutes; on any failure the last good copy is used for 10 minutes."""
@@ -982,6 +1059,10 @@ def main():
     with open(tmp, "w") as f:
         json.dump(out, f)
     os.replace(tmp, os.path.join(HERE, "raw", "crm.json"))
+    try:   # keep the Zoho roster (Pawzie, task assignment) in step with the schedule sheet
+        cs_roster_sync(z, out.get("sheet_roster"), leave, today)
+    except Exception as e:
+        print("WARNING CS_Roster sync failed:", type(e).__name__, str(e)[:100])
     print(now.strftime("%Y-%m-%d %H:%M"), "ok", len(created), "made,", len(visits), "visits,", len(tasks), "tasks,", len(comp), "complaints,", Zoho.calls["n"], "zoho calls,", Zoho.calls["rows"], "coql rows")
 
 
