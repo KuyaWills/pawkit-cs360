@@ -128,7 +128,7 @@ URGENT_AFTER_MIN = 30
 URGENT_WORDS = ("urgent", "emergency", "asap", "immediately", "bleeding", "blood", "vomit", "seizure", "collapse", "not breathing",
                 "can't breathe", "cant breathe", "dying", "injur", "poison", "swallow", "complain", "refund", "unacceptable",
                 "disappointed", "angry", "no show", "didn't come", "didnt come", "never came", "still waiting", "no reply", "no response")
-CLOSERS = {"ok", "okay", "okie", "k", "kk", "thanks", "thank", "you", "u", "so", "much", "very", "ty", "tq", "thx", "noted", "great", "sure",
+CLOSERS = {"i", "yupp", "ok", "okay", "okie", "k", "kk", "thanks", "thank", "you", "u", "so", "much", "very", "ty", "tq", "thx", "noted", "great", "sure",
            "alright", "got", "it", "will", "do", "no", "problem", "np", "yes", "yup", "yep", "ya", "yeah", "see", "bye", "welcome", "nice",
            "good", "perfect", "cool", "and", "for", "the", "your", "help", "lah", "la", "have", "a", "day", "night", "appreciate", "appreciated",
            "dokie", "worries", "youre", "you're", "re", "youb", "accommodating", "tks", "thankyou", "okk", "okok"}
@@ -180,6 +180,12 @@ def is_auto(data):
     except (ValueError, AttributeError):
         text = str(data or "")
     return AUTO_TEXT in text.lower()
+
+
+def is_bot(data):
+    """Pawzie, the WhatsApp assistant: every Pawzie reply says "back online" (same test as the Zoho WhatsApp jobs)."""
+    t = str(data or "").lower()
+    return "back online" in t or "this is pawzie" in t
 
 
 WA_ROWS = os.path.join(HERE, "raw", "wa_rows.json")
@@ -265,6 +271,8 @@ def whatsapp_status(z, now, rows=None):
             c["auto"] += 1
             if c["pend"]:
                 c["auto_pend"] = True
+        elif typ != "TEMPLATE" and is_bot(r.get(W + "Message_Data")):    # Pawzie is not a person: the chat still waits
+            continue
         elif typ != "TEMPLATE":            # templates are reminders and broadcasts, not replies
             c["auto_pend"] = False
             if c["pend"]:
@@ -301,10 +309,10 @@ def whatsapp_status(z, now, rows=None):
         out["convs"] += 1
         seg["convs"] += 1
         pend = c["pend"]
-        # a closing "thanks / ok / emoji" needs no reply
+        # a closing "thanks / ok / emoji", alone or with button taps on our reminders, needs no reply
         def closer(p):
             words = [w for w in "".join(ch.lower() if ch.isalnum() or ch == "'" else " " for ch in p[2]).split()]
-            return p[1] == "STICKER" or (p[1] == "TEXT" and len(words) <= 8 and all(w in CLOSERS for w in words))
+            return p[1] in ("STICKER", "PAYLOAD", "BUTTON", "INTERACTIVE") or (p[1] == "TEXT" and len(words) <= 8 and all(w in CLOSERS for w in words))
         while pend and closer(pend[-1]) and all(closer(p) for p in pend):
             pend = []
         k8 = (c["tel"] or "")[-8:]
@@ -335,9 +343,12 @@ def whatsapp_status(z, now, rows=None):
             if tk.get("open"):
                 out["waiting"][-1]["task"] = tk["open"]
             elif not pname:
-                st = datetime.fromisoformat(pend[0][0]).astimezone(SGT)
-                due = st + timedelta(minutes=15 if word else 60)
+                # the hourly job only reads messages from 08:00 today; the 8am list only those since 20:00 the evening before
                 day8 = now.replace(hour=8, minute=0, second=0, microsecond=0)
+                times = [datetime.fromisoformat(p[0]).astimezone(SGT) for p in pend]
+                st = next((x for x in times if x >= day8), times[0])
+                due = st + timedelta(minutes=15 if word else 60)
+                list8 = now.replace(hour=20, minute=0, second=0, microsecond=0) - timedelta(days=1 if now < day8 else 0)
                 nxt = None
                 if st >= day8:
                     for hh in range(9, 21):
@@ -345,7 +356,7 @@ def whatsapp_status(z, now, rows=None):
                         if run >= due and run >= now - timedelta(minutes=4):
                             nxt = "%02d:45" % hh
                             break
-                out["waiting"][-1]["next"] = nxt or "8am"
+                out["waiting"][-1]["next"] = nxt or ("8am" if times[-1] >= list8 else None)
             if pname:
                 out["waiting"][-1]["name"] = pname
         if c["last_in"] and c["last_in"][:10] == today and not pname:
