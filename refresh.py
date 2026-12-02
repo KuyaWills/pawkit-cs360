@@ -343,12 +343,12 @@ def whatsapp_status(z, now, rows=None):
             if tk.get("open"):
                 out["waiting"][-1]["task"] = tk["open"]
             elif not pname:
-                # the hourly job only reads messages from 08:00 today; the 8am list only those since 20:00 the evening before
-                day8 = now.replace(hour=8, minute=0, second=0, microsecond=0)
+                # the hourly job only reads messages from 07:45 today; the 8am list only those since 19:45 the evening before
+                day8 = now.replace(hour=7, minute=45, second=0, microsecond=0)
                 times = [datetime.fromisoformat(p[0]).astimezone(SGT) for p in pend]
                 st = next((x for x in times if x >= day8), times[0])
                 due = st + timedelta(minutes=15 if word else 60)
-                list8 = now.replace(hour=20, minute=0, second=0, microsecond=0) - timedelta(days=1 if now < day8 else 0)
+                list8 = now.replace(hour=19, minute=45, second=0, microsecond=0) - timedelta(days=1 if now < day8 else 0)
                 nxt = None
                 if st >= day8:
                     for hh in range(9, 21):
