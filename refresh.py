@@ -7,7 +7,7 @@ WhatsApp counts for older days are cached in raw/wa_cache.json; today and yester
 are re-counted every run, older days once an hour, to keep API use low.
 """
 import hmac
-import calendar, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import calendar, http.client, io, json, os, re, socket, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,9 +17,90 @@ SGT = timezone(timedelta(hours=8))
 W = "woztellplatformintegration__"
 
 
+# ---- connecting to Zoho: try again when the connection itself times out ----
+# Only the connect + TLS step is repeated, before any request is sent, so Zoho never sees a call twice and no extra
+# API credits are used. Any other error (DNS, refused, certificate, HTTP, slow answer) is raised at once, as before.
+CONNECT_TRIES, CONNECT_TIMEOUT = (25 if "--fast" in sys.argv else 60), 2.5   # 3 Dec 2026: a connect worked within a second or two, or never (as few as 1 in 5 worked)
+RETRY_BUDGET = 90 if "--fast" in sys.argv else 420   # seconds one run may lose to failed connects: the runs share a lock
+
+
+class RetryHTTPSConnection(http.client.HTTPSConnection):
+    lost = 0.0
+
+    def connect(self):
+        full = self.timeout
+        for n in range(1, CONNECT_TRIES + 1):
+            t0 = time.time()
+            self.timeout = CONNECT_TIMEOUT
+            try:
+                super().connect()
+                self.sock.settimeout(full)
+                if n > 1:
+                    print("%s connected to %s on try %d" % (datetime.now(SGT).strftime("%Y-%m-%d %H:%M:%S"), self.host, n))
+                return
+            except socket.timeout:
+                if self.sock:   # only the socket: self.close() would also reset the request waiting to be sent
+                    self.sock.close()
+                    self.sock = None
+                RetryHTTPSConnection.lost += time.time() - t0
+                if n == CONNECT_TRIES or RetryHTTPSConnection.lost > RETRY_BUDGET:
+                    raise
+                time.sleep(0.5)
+            finally:
+                self.timeout = full
+
+
+class RetryHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(RetryHTTPSConnection, req)
+
+
+open_read = urllib.request.build_opener(RetryHTTPSHandler).open   # for reads and the sign-in token only, not for writes
+
+
+class Link:
+    """One kept-open connection to Zoho for all the reads of a run, so only one connect has to get through."""
+    conn, used = None, 0
+
+    def read(self, req, timeout):
+        u = urllib.parse.urlsplit(req.full_url)
+        if self.conn and time.time() - self.used > 20:   # idle a while: Zoho may have closed it, start a new one
+            self.drop()
+        reused = self.conn is not None
+        if not reused:
+            self.conn = RetryHTTPSConnection(u.netloc, timeout=timeout)
+        if req.data and not req.has_header("Content-type"):
+            req.add_header("Content-type", "application/x-www-form-urlencoded")
+        try:
+            try:
+                self.conn.request(req.get_method(), req.selector, req.data, dict(req.header_items()))
+                r = self.conn.getresponse()
+            except (http.client.RemoteDisconnected, BrokenPipeError, ConnectionResetError):
+                if not reused:
+                    raise
+                self.drop()   # Zoho closed the kept connection without answering: ask once more on a new one (reads only)
+                return self.read(req, timeout)
+            raw = r.read()
+        except BaseException:
+            self.drop()
+            raise
+        self.used = time.time()
+        if r.status >= 300:
+            raise urllib.error.HTTPError(req.full_url, r.status, r.reason, r.headers, io.BytesIO(raw))
+        return raw
+
+    def drop(self):
+        if self.conn:
+            self.conn.close()
+        self.conn = None
+
+
+link, sheet_link = Link(), Link()   # CRM reads, Zoho Sheet reads
+
+
 def post(url, data):
     req = urllib.request.Request(url, data=urllib.parse.urlencode(data).encode(), method="POST")
-    with urllib.request.urlopen(req, timeout=30) as r:
+    with open_read(req, timeout=30) as r:
         return json.load(r)
 
 
@@ -86,9 +167,8 @@ class Zoho:
             data = json.dumps(body).encode(); h["Content-Type"] = "application/json"
         req = urllib.request.Request(self.api + path, data=data, headers=h, method="POST" if body is not None else "GET")
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
-                raw = r.read()
-                return json.loads(raw) if raw else {}
+            raw = link.read(req, 60)
+            return json.loads(raw) if raw else {}
         except urllib.error.HTTPError as e:
             if e.code == 204:
                 return {}
@@ -480,8 +560,7 @@ def sheet_roster(z):
     def call(**params):
         req = urllib.request.Request("https://sheet.zoho.com/api/v2/" + sid, data=urllib.parse.urlencode(params).encode(),
                                      headers={"Authorization": "Zoho-oauthtoken " + z.token()}, method="POST")
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return json.load(r)
+        return json.loads(sheet_link.read(req, 30))
 
     def grid(j):   # the rows of cells, wherever the response keeps them
         for v in j.values():
@@ -624,8 +703,7 @@ def tracker_rows(z):
         def call(**params):
             req = urllib.request.Request("https://sheet.zoho.com/api/v2/" + sid, data=urllib.parse.urlencode(params).encode(),
                                          headers={"Authorization": "Zoho-oauthtoken " + z.token()}, method="POST")
-            with urllib.request.urlopen(req, timeout=30) as r:
-                return json.load(r)
+            return json.loads(sheet_link.read(req, 30))
 
         def grid(j):
             for v in j.values():
