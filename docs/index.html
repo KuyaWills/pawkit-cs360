@@ -1986,7 +1986,7 @@ function renderEightAm(){
   const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
   const nOpen=open.filter(eaNight), urg=open.filter(t=>t.pr==='High');
   const tile=(k,v,d)=>`<div class="tile"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d||'')}</div></div>`;
-  $('eaTiles').innerHTML=tile('Chats not answered',open.length,nOpen.length+' overnight, '+(open.length-nOpen.length)+' daytime')+tile('Urgent',urg.length,'open, High priority')+tile('Overnight tasks this month',night.length,'since '+fmtDay(mStart))+tile('Resolution rate (MTD)',pct(res.length,night.length),res.length+' of '+night.length+' resolved')+tile('Same-day resolution (MTD)',pct(same.length,night.length),same.length+' resolved the day they were made');
+  $('eaTiles').innerHTML=tile('Pending',open.length,nOpen.length+' overnight, '+(open.length-nOpen.length)+' daytime')+tile('Urgent',urg.length,'open, High priority')+tile('Overnight tasks this month',night.length,'since '+fmtDay(mStart))+tile('Resolution rate (MTD)',pct(res.length,night.length),res.length+' of '+night.length+' resolved')+tile('Same-day resolution (MTD)',pct(same.length,night.length),same.length+' resolved the day they were made');
   // filters
   const fill=(id,vals,first)=>{const sel=$(id),cur=sel.value; sel.innerHTML=`<option value="">${first}</option>`+vals.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');};
   fill('eaOwner',[...new Set(open.map(t=>t.own).filter(Boolean))].sort(),'Everyone');
