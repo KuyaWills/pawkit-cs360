@@ -1094,7 +1094,7 @@ function rangeOf(r,day){ const d=dparts(day);
 function csR(p){ const f=CSF[p], day=f.d||((p==='whatsapp'||p==='overview')&&$('day').value)||sgNow().day;
   if(f.r==='all') return {all:true,label:'All dates',day,has:()=>true};
   const R=rangeOf(f.r,day); return {...R,all:false,day,has:x=>!!x&&x>=R.from&&x<=R.to}; }
-function csBarSync(){ const on=!!CSF[CUR_PANEL]&&CUR_PANEL!=='whatsapp';   // WhatsApp & Tasks shows what is open now: no date bar $('csBar').style.display=on?'':'none'; if(!on) return;
+function csBarSync(){ const on=!!CSF[CUR_PANEL]&&CUR_PANEL!=='whatsapp';   /* WhatsApp & Tasks shows what is open now: no date bar */ $('csBar').style.display=on?'':'none'; if(!on) return;
   const f=CSF[CUR_PANEL], R=csR(CUR_PANEL);
   $('csRange').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===f.r)));
   $('csDate').value=R.day; ['csDate','csPrev','csNext'].forEach(i=>$(i).disabled=R.all);
