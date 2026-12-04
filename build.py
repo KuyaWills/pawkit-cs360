@@ -147,6 +147,7 @@ def main():
         "notice": raw.get("notice"),
         "train": raw.get("train"),
         "jobs": raw.get("jobs"),
+        "refunds": raw.get("refunds"),
         "config": {k: v for k, v in cfg.items() if not k.startswith("_")},
         "payboy_synced": pb.get("synced"),
         "leave_bal": leave_bal,

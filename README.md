@@ -44,3 +44,10 @@ Anything already published under an old passcode stays readable with that passco
 - The notes live only in `~/.config/pawkit-cs360/csconnect.json`; the passcode only in `~/.config/pawkit-cs360/csconnect-passcode`. Never commit either.
 - To publish or update: edit `csconnect.json` (newest meeting shown first), run `python3 csconnect.py`, then commit and push `docs/csconnect.js` on `main`.
 - The page keeps the CS Connect passcode for the browser tab only; Lock clears it.
+
+## Refunds
+
+- The Refunds tab reads the Zoho CRM module `Refund`: status, amount, reason, refund channel, requested and processed dates, booking, service, who raised and processed it, who reconciled it, and the Xero credit note number. The refund description, internal notes and the customer's name and number are never published. If Zoho refuses the read, the tab says refunds are not published yet and the rest of the update carries on.
+- The Mac's Zoho token needs read access to the `Refund` module.
+- "No Xero credit note" counts completed refunds without a credit note number, except refunds paid as Pawkit Credit (the money stays inside Pawkit, so no credit note is expected).
+- Refund numbers link to Zoho only after a `refund` entry is added under `links.record` in the private `~/.config/pawkit-cs360/config.json`, the same way as the existing record links: the Zoho address of a Refund record without its id at the end, e.g. `"refund": "https://crm.zoho.com/crm/<org>/tab/<Refund module>/"`. Until then the numbers show as plain text and the page does not offer the link.
