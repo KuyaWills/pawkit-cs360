@@ -88,6 +88,12 @@ def main():
                 c = " ".join(str(c).upper().split())
                 if n in shown and c:
                     cfg["roster"].setdefault(d, {})[n] = alias.get(c, c)
+        # people with fixed hours who are not in the sheet (person field "week": Mon..Sun codes) get them on every day
+        for q in cfg["people"]:
+            wk = q.get("week")
+            if isinstance(wk, list) and len(wk) == 7:
+                for d, r in cfg["roster"].items():
+                    r.setdefault(q["name"], wk[datetime.strptime(d, "%Y-%m-%d").weekday()])
         for d, r in cfg["roster"].items():
             for n, c in list(r.items()):
                 if isinstance(c, str) and c.strip() in codes:
