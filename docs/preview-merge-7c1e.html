@@ -534,11 +534,8 @@ tr.wrow .readmsg{color:var(--brand);font-size:12px;font-weight:700;margin-left:6
       <div id="board"></div>
     </div>
     <div class="card" id="ownCard">
-      <h2>Open tasks by agent</h2>
+      <h2>Tasks by agent</h2>
       <div class="tablewrap"><table id="ownTable"></table></div>
-      <h3 style="margin:16px 0 4px;font-size:15px" id="ownOldTitle">Open 2 days or more</h3>
-      <p class="sub" style="margin:0 0 6px">Close these, or add a note and a next date.</p>
-      <div class="tablewrap"><table id="ownOld"></table></div>
     </div>
     <details class="card fold">
       <summary><h2>WhatsApp messages per day</h2><span class="foldhint"></span></summary>
@@ -1111,7 +1108,7 @@ function renderWaNow(){
   const SEG=W.seg||{cust:{convs:W.convs,answered:W.answered},prov:{convs:0,answered:0}}, S=SEG[WN_SEG], isP=WN_SEG==='prov';
   const allW=W.waiting.map(w=>({...w,mins:w.mins+drift})).map(w=>({...w,urgent:w.urgent||w.mins>=W.urgent_after}));
   const wt=allW.filter(w=>!!w.prov===isP), urg=wt.filter(w=>w.urgent), pct=S.convs?Math.round(S.answered/S.convs*100):0;
-  $('waSeg').querySelectorAll('button').forEach(b=>{ const k=b.dataset.s, n=allW.filter(w=>!!w.prov===(k==='prov')).length; b.setAttribute('aria-pressed',String(k===WN_SEG)); b.classList.toggle('on',k===WN_SEG); b.textContent=(k==='prov'?'Service providers':'Customers')+' · '+SEG[k].convs+(n?' ('+n+' waiting)':''); });
+  $('waSeg').querySelectorAll('button').forEach(b=>{ const k=b.dataset.s, n=allW.filter(w=>!!w.prov===(k==='prov')).length; b.setAttribute('aria-pressed',String(k===WN_SEG)); b.classList.toggle('on',k===WN_SEG); b.textContent=(k==='prov'?'Service providers':'Customers')+' ('+n+')'; });
   $('waNowNote').textContent='WhatsApp chats from the last '+W.window_h+' hours (group chats not included). Waiting = they wrote last and still need a reply. "Thanks", "ok", emojis and button taps don\'t need one. The automatic greeting and Pawzie don\'t count as a reply; our emoji reaction does. Urgent = waiting '+W.urgent_after+'+ minutes or an urgent word. No task = no reply task exists and none will be made automatically.';
   const t=(f,k,v,d,cls)=>`<div class="tile click${WN_F===f?' on':''}" role="button" tabindex="0" data-wn="${f}" title="Show the list"><div class="k">${esc(k)}</div><div class="v"${cls?' style="color:var(--'+cls+')"':''}>${esc(v)}</div><div class="d">${esc(d||'')}</div></div>`;
   $('waNowTiles').innerHTML='';
@@ -1911,18 +1908,16 @@ const TK_LABEL={all:'',open:'Open tasks only',overdue:'Overdue tasks only',today
 let CR_RANGE='this', CR_SCOPE='wa';
 const CR_TARGET={same:80,two:100};
 const crDiff=(a,b)=>Math.round((dparts(b)-dparts(a))/864e5);
-// WhatsApp & Tasks: open tasks per agent, plain counts (Vince 4 Dec: no rates or percentages)
+// WhatsApp & Tasks: tasks per agent, plain counts (Vince 4 Dec: no rates, percentages or duplicate lists)
 function renderOwners(){
   if(!$('ownCard')) return;
   const today=sgNow().day, CL=x=>['Completed','Cancelled','Deferred'].includes(x.s);
-  const L=(D.tasks||[]).filter(x=>!/^TEST/i.test(x.sub||'')), O=L.filter(x=>!CL(x)), old=x=>x.c&&crDiff(dayOf(x.c),today)>=2;
+  const L=(D.tasks||[]).filter(x=>!/^TEST/i.test(x.sub||'')), O=L.filter(x=>!CL(x));
   const who=[...new Set(O.map(x=>x.own||'No owner'))].sort();
-  $('ownTable').innerHTML=who.length?'<tr><th>Agent</th><th class="num">Open</th><th class="num">Overdue</th><th class="num">Open 2+ days</th><th class="num">Closed today</th></tr>'+
-    who.map(o=>{ const m=O.filter(x=>(x.own||'No owner')===o), n=(v,c)=>v?`<span class="pill ${c}">${v}</span>`:'0';
-      return `<tr><td>${esc(o)}</td><td class="num">${m.length}</td><td class="num">${n(m.filter(x=>x.due&&x.due<today).length,'bad')}</td><td class="num">${n(m.filter(old).length,'warn')}</td><td class="num">${L.filter(x=>(x.own||'No owner')===o&&x.s==='Completed'&&dayOf(x.cl)===today).length}</td></tr>`; }).join(''):'<tr><td class="muted">No open tasks.</td></tr>';
-  const OLD=O.filter(old).sort((a,b)=>a.c<b.c?-1:1);
-  $('ownOldTitle').textContent='Open 2 days or more ('+OLD.length+')';
-  $('ownOld').innerHTML=OLD.length?'<tr><th>Task</th><th>Agent</th><th>Created</th><th>Status</th></tr>'+OLD.map(x=>`<tr><td>${recLink('task',x.id,x.sub||'(no subject)')}</td><td style="white-space:nowrap">${esc(x.own||'No owner')}</td><td style="white-space:nowrap">${esc(fmtDay(dayOf(x.c)))}</td><td>${esc(x.s||'')}</td></tr>`).join(''):'<tr><td class="muted">Nothing older than 2 days is open.</td></tr>';
+  const OV=O.filter(x=>x.due&&x.due<today);
+  $('ownTable').innerHTML=who.length?'<tr><th>Agent</th><th class="num">Open</th><th class="num">Overdue</th><th class="num">Done today</th></tr>'+
+    who.map(o=>{ const m=O.filter(x=>(x.own||'No owner')===o), od=m.filter(x=>x.due&&x.due<today).length;
+      return `<tr><td>${esc(o)}</td><td class="num">${m.length}</td><td class="num">${od?'<span class="pill bad">'+od+'</span>':'0'}</td><td class="num">${L.filter(x=>(x.own||'No owner')===o&&x.s==='Completed'&&dayOf(x.cl)===today).length}</td></tr>`; }).join(''):'<tr><td class="muted">No open tasks.</td></tr>';
 }
 function renderClosure(){
   if(!$('crCard')) return;
