@@ -550,7 +550,17 @@ tr.wrow .readmsg{color:var(--brand);font-size:12px;font-weight:700;margin-left:6
         <li>Change Status from the dropdown. Waiting for Customer, Waiting for Provider and In Progress unlock only when their fields are filled.</li>
         <li>Pick providers from the dropdown only. Typed names are rejected.</li>
         <li>Never edit the grey columns or delete a row. Close a task by setting Status to Completed or Cancelled.</li>
+        <li>Last column <b>Do not message</b>: pick Yes to stop automatic WhatsApp to that customer (see the card below).</li>
       </ul>
+    </details>
+    <details class="card fold" id="dnmCard">
+      <summary><h2>Stop automatic WhatsApp to a customer</h2><span class="foldhint"></span></summary>
+      <p class="sub">Use this when you blacklist a customer, when a customer asks us to stop messaging, or when their pet has passed away. They then get none of our automatic WhatsApp messages: visit updates, address checks, surveys, receipts and order updates. You can still reply to them yourself.</p>
+      <ul class="sub" style="margin:8px 0 0;padding-left:1.2em">
+        <li><b>In Zoho:</b> open Pet Owner, then the customer. Under AI Agent Chat Information, tick <b>Do not message</b> and save.</li>
+        <li><b>Or in the Task Tracker:</b> in the last column <b>Do not message</b>, pick Yes on that customer's row. Zoho ticks it within a minute.</li>
+      </ul>
+      <img src="do-not-message.jpg?v=1" alt="Zoho Pet Owner record: AI Agent Chat Information section with Do not message ticked" style="width:100%;max-width:700px;margin-top:12px;border:1px solid var(--line,#ddd);border-radius:8px;display:block">
     </details>
     <!-- older parts of the two pages: still filled by the code, not shown -->
     <div hidden><div id="waTiles"></div><p id="waTableNote"></p><table id="waTable"></table><div id="waNowWrap"><p id="waNowNote"></p><div id="waNowTiles"></div></div>
