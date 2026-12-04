@@ -166,6 +166,19 @@ section[data-panel].active{display:block}
 .pager{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:8px 2px 0;font-size:13px;color:var(--ink3)}
 .pager button{padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--head);font-weight:700;cursor:pointer}
 .pager button:disabled{opacity:.4;cursor:default}
+#jrAll td{vertical-align:top;padding-top:10px;padding-bottom:10px}
+#jrAll .jr-job{font-weight:700;color:var(--head);line-height:1.35}
+#jrAll .jr-meta{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.5}
+#jrAll .jr-chips{display:flex;flex-wrap:wrap;gap:6px}
+#jrAll .jr-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface,#fff);font-size:12.5px;white-space:nowrap}
+#jrAll .jr-chip b{font-weight:700;color:var(--head)}
+#jrAll .jr-chip .t{color:var(--ink3);font-size:12px}
+#jrAll details.jr-say{margin-top:6px;font-size:12px;color:var(--ink3)}
+#jrAll details.jr-say summary{cursor:pointer;color:var(--brand);font-weight:700}
+#jrAll details.jr-say div{margin:3px 0 0 2px}
+#jrAll .jr-out .pill{font-weight:700}
+#jrAll .jr-out .jr-meta a{font-weight:700}
+#jrFilter{margin:4px 0 10px;flex-wrap:wrap;border-radius:18px}
 .tk-pr{margin-left:8px;font-size:11px;font-weight:700;color:var(--bad);border:1px solid currentColor;border-radius:999px;padding:0 7px;vertical-align:2px}
 .tk-side{display:flex;align-items:center;gap:18px;flex-shrink:0;font-size:13px;color:var(--ink2)}
 .tk-own{display:inline-flex;align-items:center;gap:6px;min-width:96px}
@@ -646,6 +659,7 @@ tr.wrow .readmsg{color:var(--brand);font-size:12px;font-weight:700;margin-left:6
     <div class="card">
       <h2>Job requests to providers</h2>
       <p class="sub" id="jrNote">Read from the WhatsApp messages the Pawkit line sends to providers ("$__ bf pawkit coms"), with nothing typed in by hand. A job is linked to its booking by the #number (last 4 digits of the customer's number) or, without it, by the postcode or the pet's name. A job with no match and no provider confirmed shows as not booked. A provider's answer is read from their messages in the 24 hours after the request, and the slot they offered is read from their words, so check the words when it matters.</p>
+      <div class="seg" role="group" aria-label="Show jobs" id="jrFilter"></div>
       <div class="tablewrap"><table id="jrAll"></table></div>
     </div>
   </section>
@@ -1304,7 +1318,7 @@ function showUpdated(){
   el.style.color=mins<=LV?'var(--good)':mins>60?'var(--warn)':'';
 }
 const ACT_ON={};
-let JR_RANGE='week', JR_DAY=null;   // Job Requests: same bar, plus All (every day read, 21 days)
+let JR_RANGE='week', JR_DAY=null, JR_F='all';   // Job Requests: same bar, plus All (every day read, 21 days)
 let SA_RANGE='month', SA_DAY=null;   // Service Satisfaction: same Day / Week / Month bar as Bookings (SA_DAY null = today)
 let PS_TOM=0;         // Provider Status: 0 = the day picked at the top, 1 = tomorrow
 let SCHED_WEEK=0;  // Week schedule: weeks before (-) or after (+) the week of the day picked at the top
@@ -1837,9 +1851,29 @@ function render(day){
       +tile('Request to provider confirmed',dur(med(cf.map(j=>hrs(j.first,j.conf)))),'median, '+cf.length+' jobs with a "Confirmed" message')
       +tile('Request to visit',dur(med(bk.map(j=>hrs(j.first,j.bk.d)))),'median wait the customer gets, '+bk.length+' jobs matched to a booking')
       +tile('Jobs matched to a booking',JR.length?Math.round(JR.filter(j=>j.bk).length/JR.length*100)+'%':'–','by #number, postcode or pet name; the rest were not booked');
+    // one row a job: what was asked, who answered how, and how it ended (redesigned 4 Dec)
     const stp={offered:['on','Offered'],declined:['bad','Declined'],replied:['','Replied'],'no reply':['warn','No reply']};
-    const prov=j=>j.p.map(p=>{ const [c,l]=stp[p.st]||['',p.st]; return `<div style="margin:2px 0"><b>${esc(p.n)}</b> <span class="pill ${c}">${l}</span>${p.slot?' '+when(p.slot):''}${p.mins!=null?` <span class="muted" style="font-size:12px">after ${esc(dur(p.mins/60))}</span>`:''}${p.say?`<div class="muted" style="font-size:12px">“${esc(p.say)}”</div>`:''}</div>`; }).join('');
-    $('jrAll').innerHTML=JR.length?'<tr><th>First contact</th><th>Job</th><th class="num">Asked</th><th>Providers and their answers</th><th>First slot offered</th><th>Earliest slot</th><th>Confirmed</th><th>Booking</th></tr>'+JR.map(j=>`<tr><td style="white-space:nowrap">${when(j.first)}</td><td>${j.num?'<b>#'+esc(j.num)+'</b> ':j.key?'<span class="muted">'+esc(j.key)+'</span> ':''}${esc(j.svc)}${j.price&&!(j.svc||'').includes('$')?' <span class="muted">$'+esc(j.price)+'</span>':''}</td><td class="num">${j.n}</td><td style="min-width:280px">${prov(j)}</td><td style="white-space:nowrap">${when(j.first_offer)}</td><td style="white-space:nowrap">${when(j.earliest)}</td><td style="white-space:nowrap">${j.conf?esc(j.cp||'')+'<div class="muted" style="font-size:12px">'+when(j.conf)+(j.cw?' · '+esc(j.cw):'')+'</div>':'<span class="muted">–</span>'}</td><td style="white-space:nowrap">${j.bk?recLink('booking',j.bk.id,j.bk.ref||'Booking')+'<div class="muted" style="font-size:12px">visit '+when(j.bk.d)+(j.bk.p?'<br>'+esc(j.bk.p):'')+(j.bk.s?' · '+esc(j.bk.s):'')+(j.bk.by&&j.bk.by!=='#number'?'<br>matched by '+esc(j.bk.by):'')+'</div>':'<span class="muted">'+(j.conf?'confirmed, no booking found':'not booked')+'</span>'}</td></tr>`).join(''):'<tr><td class="muted">No job requests in this period'+(JS.from<jrMin?' (job requests are read back to '+esc(fmtDay(jrMin))+')':'')+'.</td></tr>';
+    const outcome=j=>j.bk?'booked':j.conf?'confirmed':j.p.some(p=>p.st==='offered')?'offered':'none';
+    const OUT={booked:['on','Booked'],confirmed:['warn','Confirmed, no booking found'],offered:['','Slot offered, not booked'],none:['bad','Not booked']};
+    const cntO=cnt(JR,outcome), FL=[['all','All'],['booked','Booked'],['confirmed','Confirmed, no booking'],['offered','Offered, not booked'],['none','Not booked']];
+    if(!FL.some(([k])=>k===JR_F)) JR_F='all';
+    $('jrFilter').style.display=JR.length?'':'none';
+    $('jrFilter').innerHTML=FL.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${k===JR_F}">${esc(l)} (${k==='all'?JR.length:cntO[k]||0})</button>`).join('');
+    if(!$('jrFilter').dataset.on){ $('jrFilter').dataset.on=1; $('jrFilter').addEventListener('click',e=>{ const b=e.target.closest('button[data-f]'); if(!b) return; JR_F=b.dataset.f; PG.jrAll=0; render($('day').value); }); }
+    const chips=j=>'<div class="jr-chips">'+j.p.map(p=>{ const [c,l]=stp[p.st]||['',p.st];
+      return `<span class="jr-chip"${p.say?` title="${esc('“'+p.say+'”')}"`:''}><b>${esc(p.n)}</b>${p.slot?`<span class="t">${when(p.slot)}</span>`:''}${p.mins!=null?`<span class="t">· ${esc(dur(p.mins/60))}</span>`:''}<span class="pill ${c}">${l}</span></span>`; }).join('')+'</div>';
+    const says=j=>{ const q=j.p.filter(p=>p.say); return q.length?`<details class="jr-say"><summary>Replies (${q.length})</summary>${q.map(p=>`<div><b>${esc(p.n)}:</b> “${esc(p.say)}”</div>`).join('')}</details>`:''; };
+    const jobCell=j=>`<div class="jr-job">${j.num?'#'+esc(j.num)+' · ':''}${esc(j.svc||'Job')}${j.price&&!(j.svc||'').includes('$')?' <span class="muted">$'+esc(j.price)+'</span>':''}</div>`
+      +`<div class="jr-meta">Sent ${when(j.first)} · asked ${j.n} provider${j.n===1?'':'s'}${j.key&&!j.num?' · '+esc(j.key):''}</div>`
+      +(j.first_offer||j.earliest?`<div class="jr-meta">First slot offered ${when(j.first_offer)}${j.earliest&&j.earliest!==j.first_offer?' · earliest '+when(j.earliest):''}</div>`:'');
+    const outCell=j=>{ const [c,l]=OUT[outcome(j)];
+      return `<span class="pill ${c}">${l}</span>`
+        +(j.bk?`<div class="jr-meta">${recLink('booking',j.bk.id,j.bk.ref||'Booking')} · visit ${when(j.bk.d)}${j.bk.p?'<br>'+esc(j.bk.p):''}${j.bk.s?' · '+esc(j.bk.s):''}${j.bk.by&&j.bk.by!=='#number'?'<br>matched by '+esc(j.bk.by):''}</div>`:'')
+        +(j.conf?`<div class="jr-meta">Confirmed${j.cp?' by '+esc(j.cp):''} ${when(j.conf)}${j.cw?' · '+esc(j.cw):''}</div>`:''); };
+    const JV=JR_F==='all'?JR:JR.filter(j=>outcome(j)===JR_F);
+    $('jrAll').innerHTML=JV.length?'<tr><th>Job</th><th>Providers asked</th><th>Outcome</th></tr>'
+      +JV.map(j=>`<tr><td style="min-width:190px;max-width:320px">${jobCell(j)}</td><td style="min-width:230px">${chips(j)}${says(j)}</td><td class="jr-out" style="min-width:160px">${outCell(j)}</td></tr>`).join('')
+      :'<tr><td class="muted">'+(JR.length?'No jobs with this outcome in this period.':'No job requests in this period'+(JS.from<jrMin?' (job requests are read back to '+esc(fmtDay(jrMin))+')':'')+'.')+'</td></tr>';
   }
   // ---- service satisfaction: every customer answer to the after-visit survey ----
   { const all=(D.ratings||D.visits.filter(r=>r.cf||r.cr)).map(r=>({...r,cr:r.cr==null||r.cr===''?null:Number(r.cr)})), saDay=SA_DAY||now.day, SR=spanOf(SA_RANGE,saDay), from=SR.from;
