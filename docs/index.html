@@ -513,58 +513,35 @@ tr.wrow .readmsg{color:var(--brand);font-size:12px;font-weight:700;margin-left:6
   </section>
 
   <!-- WHATSAPP -->
+  <!-- WHATSAPP & TASKS (4 Dec, Vince: one simple page instead of "WhatsApp Inquiries" + "Agent Tasks") -->
   <section data-panel="whatsapp">
-    <div class="tiles" id="waTiles"></div>
-    <div class="card" id="waTaskCard">
-      <h2 id="waTaskTitle">WhatsApp reply tasks</h2>
-      <p class="sub" id="waTaskNote">Unanswered customer chats turned into Zoho tasks by the 8:00 AM after-hours digest, split across the agents on shift. Reply in WhatsApp, then set the task's Status to Completed in the Task Tracker (it also closes by itself the next morning once a Pawkit reply shows in the chat). Click a row to read the messages.</p>
-      <p style="margin:0 0 12px"><a class="btnlink" id="waTracker" href="#tasks" target="_blank" rel="noopener" hidden>Open the Task Tracker ›</a></p>
-      <div class="seg" role="group" aria-label="Show" id="waTaskSeg" style="margin:0 0 10px"><button data-v="open">Open</button><button data-v="done">Completed today</button></div>
-      <div class="tablewrap"><table id="waTasks"></table></div>
-    </div>
-    <div id="waNowWrap">
-      <h2 style="margin:18px 4px 2px">Reply status right now</h2>
-      <p class="sub" id="waNowNote" style="margin:0 4px 10px"></p>
-      <div class="seg" role="group" aria-label="Who" id="waSeg" style="margin:0 0 12px"><button data-s="cust">Customers</button><button data-s="prov">Service providers</button></div>
-      <div class="tiles" id="waNowTiles"></div>
-      <div class="card">
-        <h2 id="waNowTitle">Waiting for a reply</h2>
-        <p class="sub">Longest wait first. Click a row to read the unanswered message. Reply from WOZTELL: find the chat by the name or the number.</p>
-        <div class="tablewrap"><table id="waNow"></table></div>
-      </div>
-    </div>
+    <div class="tiles" id="wtTiles"></div>
+    <p style="margin:0 4px 14px"><a class="btnlink" id="tkTracker" href="#whatsapp" target="_blank" rel="noopener">Open the Task Tracker ›</a></p>
     <div class="card">
-      <h2>WhatsApp messages per day</h2>
-      <p class="sub">All one-to-one WhatsApp messages logged in Zoho CRM (WOZTELL). Group chats are not counted. WOZTELL logs every Pawkit message as "LiveChat / API", so there is no split by human agent. Click a bar to pick that day.</p>
+      <h2 id="waNowTitle">Chats waiting for a reply</h2>
+      <p class="sub">The customer wrote last and nobody has replied yet. Oldest first. Click a row to read the message.</p>
+      <div class="seg" role="group" aria-label="Who" id="waSeg" style="margin:0 0 12px"><button data-s="cust">Customers</button><button data-s="prov">Service providers</button></div>
+      <div class="tablewrap"><table id="waNow"></table></div>
+    </div>
+    <div class="card board-card">
+      <div class="board-head">
+        <div><h2>Tasks</h2><p class="sub" style="margin:0">Every task, including WhatsApp reply tasks. Click a task to open it.</p><p class="sub" id="tkFilterNote" style="margin:4px 0 0;font-weight:700;color:var(--brand)"></p></div>
+        <div class="board-tools">
+          <input id="tkSearch" type="search" placeholder="Search tasks" aria-label="Search tasks">
+          <select id="tkOwner" aria-label="Filter by person"><option value="">Everyone</option></select>
+        </div>
+      </div>
+      <div id="board"></div>
+    </div>
+    <div class="card" id="ownCard">
+      <h2>Tasks by agent</h2>
+      <div class="tablewrap"><table id="ownTable"></table></div>
+    </div>
+    <details class="card fold">
+      <summary><h2>WhatsApp messages per day</h2><span class="foldhint"></span></summary>
       <div class="legend"><span><i style="background:var(--s1)"></i>From customers</span><span><i style="background:var(--s2)"></i>From Pawkit</span></div>
       <div class="chart" id="waChart"></div>
-    </div>
-    <div class="card">
-      <h2>Day by day</h2>
-      <p class="sub filternote" id="waTableNote"></p>
-      <div class="tablewrap"><table id="waTable"></table></div>
-    </div>
-  </section>
-
-  <!-- TASKS -->
-  <section data-panel="tasks">
-    <div class="tiles" id="tkTiles"></div>
-    <p style="margin:0 4px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><a class="btnlink" id="tkTracker" href="#tasks" target="_blank" rel="noopener">Open the Task Tracker ›</a><span class="sub" style="margin:0">Work your tasks in the Task Tracker sheet, not in Zoho CRM. Changes sync to the CRM, and show here, within a minute or two.</span></p>
-    <div class="card" id="crCard">
-      <h2>Closure rate</h2>
-      <p class="sub">Target: <b>80%</b> of tasks closed the same day they were created, and <b>100%</b> within 2 days. A task is closed when its Status is Completed or Cancelled. A task that has to wait needs a note and a next date.</p>
-      <div class="rangebar" style="margin:6px 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-        <div class="seg" role="group" aria-label="Period" id="crRange"><button data-cr="this">This week</button><button data-cr="last">Last week</button><button data-cr="30">Last 30 days</button></div>
-        <div class="seg" role="group" aria-label="Which tasks" id="crScope"><button data-cs="wa">WhatsApp reply tasks</button><button data-cs="all">All tasks</button></div>
-        <span id="crLabel" class="rangelabel"></span>
-      </div>
-      <div class="tiles" id="crTiles"></div>
-      <h3 style="margin:6px 0 4px;font-size:15px">By agent</h3>
-      <div class="tablewrap"><table id="crAgents"></table></div>
-      <h3 style="margin:16px 0 4px;font-size:15px" id="crOldTitle">Open 2 days or more</h3>
-      <p class="sub" style="margin:0 0 6px">Every open task in this group that is 2 or more days old, whatever the period above. Close it, or give it a note and a next date.</p>
-      <div class="tablewrap"><table id="crOld"></table></div>
-    </div>
+    </details>
     <details class="card fold" id="tkVideo">
       <summary><h2>How to use the Task Tracker (1½-minute video)</h2><span class="foldhint"></span></summary>
       <p class="sub">For CS agents: filtering your tasks, changing status, the red required cells and Status Needs column, picking providers from the list, and adding a new task. Screens use demo data.</p>
@@ -575,17 +552,11 @@ tr.wrow .readmsg{color:var(--brand);font-size:12px;font-weight:700;margin-left:6
         <li>Never edit the grey columns or delete a row. Close a task by setting Status to Completed or Cancelled.</li>
       </ul>
     </details>
-    <div class="card board-card">
-      <div class="board-head">
-        <div><h2>Tasks</h2><p class="sub" style="margin:0">The same tasks as the Task Tracker, by status. Click a task to open it in Zoho CRM, Tracker to jump to its row in the Task Tracker, or a heading to fold it.</p><p class="sub" id="tkFilterNote" style="margin:4px 0 0;font-weight:700;color:var(--brand)"></p></div>
-        <div class="board-tools">
-          <input id="tkSearch" type="search" placeholder="Search tasks" aria-label="Search tasks">
-          <select id="tkOwner" aria-label="Filter by person"><option value="">Everyone</option></select>
-        </div>
-      </div>
-      <div id="board"></div>
-    </div>
+    <!-- older parts of the two pages: still filled by the code, not shown -->
+    <div hidden><div id="waTiles"></div><p id="waTableNote"></p><table id="waTable"></table><div id="waNowWrap"><p id="waNowNote"></p><div id="waNowTiles"></div></div>
+      <div id="waTaskCard"><span id="waTaskTitle"></span><a id="waTracker"></a><div id="waTaskSeg"></div><table id="waTasks"></table></div><div id="tkTiles"></div></div>
   </section>
+
 
   <!-- PROVIDER STATUS -->
   <section data-panel="provider">
@@ -1113,7 +1084,7 @@ function rangeOf(r,day){ const d=dparts(day);
 function csR(p){ const f=CSF[p], day=f.d||((p==='whatsapp'||p==='overview')&&$('day').value)||sgNow().day;
   if(f.r==='all') return {all:true,label:'All dates',day,has:()=>true};
   const R=rangeOf(f.r,day); return {...R,all:false,day,has:x=>!!x&&x>=R.from&&x<=R.to}; }
-function csBarSync(){ const on=!!CSF[CUR_PANEL]; $('csBar').style.display=on?'':'none'; if(!on) return;
+function csBarSync(){ const on=!!CSF[CUR_PANEL]&&CUR_PANEL!=='whatsapp';   // WhatsApp & Tasks shows what is open now: no date bar $('csBar').style.display=on?'':'none'; if(!on) return;
   const f=CSF[CUR_PANEL], R=csR(CUR_PANEL);
   $('csRange').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===f.r)));
   $('csDate').value=R.day; ['csDate','csPrev','csNext'].forEach(i=>$(i).disabled=R.all);
@@ -1137,18 +1108,23 @@ function renderWaNow(){
   const SEG=W.seg||{cust:{convs:W.convs,answered:W.answered},prov:{convs:0,answered:0}}, S=SEG[WN_SEG], isP=WN_SEG==='prov';
   const allW=W.waiting.map(w=>({...w,mins:w.mins+drift})).map(w=>({...w,urgent:w.urgent||w.mins>=W.urgent_after}));
   const wt=allW.filter(w=>!!w.prov===isP), urg=wt.filter(w=>w.urgent), pct=S.convs?Math.round(S.answered/S.convs*100):0;
-  $('waSeg').querySelectorAll('button').forEach(b=>{ const k=b.dataset.s, n=allW.filter(w=>!!w.prov===(k==='prov')).length; b.setAttribute('aria-pressed',String(k===WN_SEG)); b.classList.toggle('on',k===WN_SEG); b.textContent=(k==='prov'?'Service providers':'Customers')+' · '+SEG[k].convs+(n?' ('+n+' waiting)':''); });
+  $('waSeg').querySelectorAll('button').forEach(b=>{ const k=b.dataset.s, n=allW.filter(w=>!!w.prov===(k==='prov')).length; b.setAttribute('aria-pressed',String(k===WN_SEG)); b.classList.toggle('on',k===WN_SEG); b.textContent=(k==='prov'?'Service providers':'Customers')+' ('+n+')'; });
   $('waNowNote').textContent='WhatsApp chats from the last '+W.window_h+' hours (group chats not included). Waiting = they wrote last and still need a reply. "Thanks", "ok", emojis and button taps don\'t need one. The automatic greeting and Pawzie don\'t count as a reply; our emoji reaction does. Urgent = waiting '+W.urgent_after+'+ minutes or an urgent word. No task = no reply task exists and none will be made automatically.';
   const t=(f,k,v,d,cls)=>`<div class="tile click${WN_F===f?' on':''}" role="button" tabindex="0" data-wn="${f}" title="Show the list"><div class="k">${esc(k)}</div><div class="v"${cls?' style="color:var(--'+cls+')"':''}>${esc(v)}</div><div class="d">${esc(d||'')}</div></div>`;
-  $('waNowTiles').innerHTML=t('all','Conversations',S.convs,(isP?'service providers':'customers')+', last '+W.window_h+' hours')+t('all','Answered',S.answered,pct+'% of conversations',pct>=90?'good':'')+
-    t('waiting','Waiting for a reply',wt.length,wt.length?'longest '+age(wt[0].mins):'none right now',wt.length?'warn':'good')+
-    (S.auto==null?'':t('auto','Auto response',S.auto,(()=>{const a=wt.filter(w=>w.auto).length;return a?a+' still waiting for a person':'all also answered by a person';})(),wt.some(w=>w.auto)?'warn':''))+
-    t('urgent','Needs urgent care',urg.length,urg.length?'waiting '+W.urgent_after+' min or more, or urgent word':'none right now',urg.length?'bad':'good')+
-    (isP?'':t('all','Typical reply time',W.median_reply_min==null?'–':age(W.median_reply_min),'median today, customer message to reply'));
-  const V=WN_F==='urgent'?urg:WN_F==='auto'?wt.filter(w=>w.auto):wt;
+  $('waNowTiles').innerHTML='';
+  const V=WN_F==='urgent'?urg:wt;
   WN_ROWS=V;
-  $('waNowTitle').textContent=(WN_F==='urgent'?'Needs urgent care':WN_F==='auto'?'Auto response only, waiting for a person':'Waiting for a reply')+' ('+V.length+')';
-  $('waNow').innerHTML=V.length?'<tr><th>'+(isP?'Provider':'Customer')+'</th><th>Number</th><th>Waiting since</th><th>Waiting</th><th class="num">Unanswered messages</th><th>Status</th><th>Task</th></tr>'+V.map((w,i)=>`<tr class="wrow" data-wi="${i}" tabindex="0" title="Click to read the message"><td>${esc(w.name||'No name in Zoho')} <span class="readmsg">read ›</span></td><td style="white-space:nowrap">${esc(telFmt(w.tel))}</td><td style="white-space:nowrap">${esc(fmtDay(dayOf(w.since)))+', '+esc(t12(timeOf(w.since)))}</td><td style="white-space:nowrap">${esc(age(w.mins))}</td><td class="num">${w.n}</td><td>${w.urgent?'<span class="pill bad">urgent'+(w.word?': urgent word':'')+'</span>':'<span class="pill warn">waiting</span>'}${w.auto?' <span class="pill">auto response only</span>':''}</td><td style="white-space:nowrap">${waTaskCell(w,isP)}</td></tr>`).join(''):'<tr><td class="muted">Nobody is waiting. All caught up.</td></tr>';
+  $('waNowTitle').textContent=(WN_F==='urgent'?'Urgent: waiting '+W.urgent_after+' min or more':'Chats waiting for a reply')+' ('+V.length+')'+(WN_F==='urgent'?'':'');
+  const who=w=>w.task?recLink('task',w.task.id,w.task.own||'Task open'):(isP||w.prov)?'<span class="muted">–</span>':'<span class="muted">No task yet</span>';
+  $('waNow').innerHTML=V.length?'<tr><th>'+(isP?'Provider':'Customer')+'</th><th>Number</th><th>Waiting</th><th></th><th>Task</th></tr>'+V.map((w,i)=>`<tr class="wrow" data-wi="${i}" tabindex="0" title="Click to read the message"><td>${esc(w.name||'No name in Zoho')} <span class="readmsg">read ›</span></td><td style="white-space:nowrap">${esc(telFmt(w.tel))}</td><td style="white-space:nowrap">${esc(age(w.mins))}</td><td>${w.urgent?'<span class="pill bad">urgent</span>':''}</td><td style="white-space:nowrap">${who(w)}</td></tr>`).join(''):'<tr><td class="muted">Nobody is waiting. All caught up.</td></tr>';
+  // the four boxes at the top of WhatsApp & Tasks
+  const cw2=allW.filter(w=>!w.prov), cu=cw2.filter(w=>w.urgent), today=sgNow().day;
+  const TO=(D.tasks||[]).filter(x=>!/^TEST/i.test(x.sub||'')&&!['Completed','Cancelled','Deferred'].includes(x.s)), od=TO.filter(x=>x.due&&x.due<today);
+  const bx=(attr,k,v,d,cls)=>`<div class="tile click" role="button" tabindex="0" ${attr}><div class="k">${esc(k)}</div><div class="v"${cls?' style="color:var(--'+cls+')"':''}>${esc(v)}</div><div class="d">${esc(d)}</div></div>`;
+  $('wtTiles').innerHTML=bx('data-wn="all"','Waiting for a reply',cw2.length,cw2.length?'longest '+age(cw2[0].mins):'nobody waiting',cw2.length?'warn':'good')+
+    bx('data-wn="urgent"','Urgent',cu.length,'waiting '+W.urgent_after+' min or more',cu.length?'bad':'good')+
+    bx('data-tk="open"','Open tasks',TO.length,'not done yet','')+
+    bx('data-tk="overdue"','Overdue tasks',od.length,'past their due date',od.length?'bad':'good');
 }
 // WhatsApp reply tasks: Zoho tasks made by the 8:00 AM after-hours digest (Subject "WhatsApp reply – <name>")
 let WT_V='open', WT_ROWS=[];
@@ -1190,7 +1166,8 @@ function waPopClose(){ const p=$('waPop'); if(p) p.style.display='none'; }
 document.addEventListener('click',e=>{ const row=e.target.closest('tr.wrow'); if(row&&!e.target.closest('a')){ waPop(row); return; } if(!e.target.closest('#waPop')) waPopClose(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') waPopClose(); const row=e.target.closest&&e.target.closest('tr.wrow'); if(row&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); waPop(row); } });
 document.addEventListener('click',e=>{ const b=e.target.closest('#waSeg button'); if(b){ WN_SEG=b.dataset.s; renderWaNow(); } });
-document.addEventListener('click',e=>{ const t=e.target.closest('[data-wn]'); if(!t) return; WN_F=t.dataset.wn==='all'?'waiting':t.dataset.wn; renderWaNow(); $('waNow').closest('.card').scrollIntoView({behavior:'smooth',block:'nearest'}); });
+document.addEventListener('click',e=>{ const k=e.target.closest('[data-tk]'); if(k){ TK_VIEW=k.dataset.tk; renderBoard(); $('board').closest('.card').scrollIntoView({behavior:'smooth',block:'start'}); return; } });
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-wn]'); if(!t) return; WN_SEG='cust'; WN_F=t.dataset.wn==='all'?'waiting':t.dataset.wn; renderWaNow(); $('waNow').closest('.card').scrollIntoView({behavior:'smooth',block:'nearest'}); });
 // a request can carry a document (the MC for sick leave, a vet bill and so on): say whether one is attached in Zoho
 const docPill=l=>l.doc?` <span class="pill on" title="${esc(l.docn||'')}">document attached</span>`:l.type==='Sick leave'&&l.doc!=null?' <span class="pill bad">no document</span>':'';
 // once the dashboard data is open on this device, show whose request it is
@@ -1212,11 +1189,12 @@ function init(data){
   const TABS=[...document.querySelectorAll('#tabs button')];
   // Two main tabs are groups with sub-tabs. The old links (#schedule, #leave, #whatsapp, #tasks, #complaints)
   // open the matching sub-tab, and each group remembers the sub-tab last opened.
-  const GROUPS={workforce:[['schedule','Schedule'],['leave','Time Off']], service:[['whatsapp','WhatsApp Inquiries'],['tasks','Agent Tasks'],['eightam','8AM Tasks Assignment'],['complaints','Customer Complaints'],['csconnect','CS Connect']], providers:[['provider','Live Status'],['jobs','Job Requests'],['satisfaction','Service Satisfaction'],['manual','Manual']]};
+  const GROUPS={workforce:[['schedule','Schedule'],['leave','Time Off']], service:[['whatsapp','WhatsApp & Tasks'],['eightam','8AM Tasks Assignment'],['complaints','Customer Complaints'],['csconnect','CS Connect']], providers:[['provider','Live Status'],['jobs','Job Requests'],['satisfaction','Service Satisfaction'],['manual','Manual']]};
   const SUB={workforce:'schedule',service:'whatsapp',providers:'provider'};
   const groupOf=p=>Object.keys(GROUPS).find(g=>GROUPS[g].some(x=>x[0]===p));
   const ALONE={request:'leave'};   // a page of its own that belongs under a sub-tab
-  const showTab=t=>{ const alone=ALONE[t]?t:null; if(alone) t=ALONE[t]; const g0=groupOf(t); if(g0){ SUB[g0]=t; t=g0; } else if(!GROUPS[t]&&!TABS.some(b=>b.dataset.tab===t)) t='overview';
+  const showTab=t=>{ if(t==='tasks') t='whatsapp';   // Agent Tasks was merged into WhatsApp & Tasks (4 Dec)
+    const alone=ALONE[t]?t:null; if(alone) t=ALONE[t]; const g0=groupOf(t); if(g0){ SUB[g0]=t; t=g0; } else if(!GROUPS[t]&&!TABS.some(b=>b.dataset.tab===t)) t='overview';
     const grp=GROUPS[t], panel=alone||(grp?SUB[t]:t), bar=$('wfTabs');
     TABS.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
     bar.style.display=grp?'':'none';
@@ -1713,7 +1691,7 @@ function render(day){
   const ownSel=$('tkOwner'), cur=ownSel.value; const owners=[...new Set(T.map(t=>t.own).filter(Boolean))].sort();
   ownSel.innerHTML='<option value="">Everyone</option>'+owners.map(o=>`<option${o===cur?' selected':''}>${esc(o)}</option>`).join('');
   renderBoard();
-  renderClosure();
+  renderClosure(); renderOwners();
   renderEightAm();
   try{ renderTraining(); }catch(e){ console.error(e); }
 
@@ -1930,6 +1908,17 @@ const TK_LABEL={all:'',open:'Open tasks only',overdue:'Overdue tasks only',today
 let CR_RANGE='this', CR_SCOPE='wa';
 const CR_TARGET={same:80,two:100};
 const crDiff=(a,b)=>Math.round((dparts(b)-dparts(a))/864e5);
+// WhatsApp & Tasks: tasks per agent, plain counts (Vince 4 Dec: no rates, percentages or duplicate lists)
+function renderOwners(){
+  if(!$('ownCard')) return;
+  const today=sgNow().day, CL=x=>['Completed','Cancelled','Deferred'].includes(x.s);
+  const L=(D.tasks||[]).filter(x=>!/^TEST/i.test(x.sub||'')), O=L.filter(x=>!CL(x));
+  const who=[...new Set(O.map(x=>x.own||'No owner'))].sort();
+  const OV=O.filter(x=>x.due&&x.due<today);
+  $('ownTable').innerHTML=who.length?'<tr><th>Agent</th><th class="num">Open</th><th class="num">Overdue</th><th class="num">Done today</th></tr>'+
+    who.map(o=>{ const m=O.filter(x=>(x.own||'No owner')===o), od=m.filter(x=>x.due&&x.due<today).length;
+      return `<tr><td>${esc(o)}</td><td class="num">${m.length}</td><td class="num">${od?'<span class="pill bad">'+od+'</span>':'0'}</td><td class="num">${L.filter(x=>(x.own||'No owner')===o&&x.s==='Completed'&&dayOf(x.cl)===today).length}</td></tr>`; }).join(''):'<tr><td class="muted">No open tasks.</td></tr>';
+}
 function renderClosure(){
   if(!$('crCard')) return;
   const today=sgNow().day, dow=dparts(today).getUTCDay(), mon=addDays(today,-((dow+6)%7));
