@@ -163,6 +163,9 @@ section[data-panel].active{display:block}
 .tk-sub{font-size:14.5px;font-weight:700;line-height:1.35}
 .tk-sub a{color:var(--ink);text-decoration:none}.tk-sub a:hover{color:var(--brand);text-decoration:underline}
 .tk-meta{color:var(--ink3);font-size:12.5px;margin-top:2px}
+.pager{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:8px 2px 0;font-size:13px;color:var(--ink3)}
+.pager button{padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--head);font-weight:700;cursor:pointer}
+.pager button:disabled{opacity:.4;cursor:default}
 .tk-pr{margin-left:8px;font-size:11px;font-weight:700;color:var(--bad);border:1px solid currentColor;border-radius:999px;padding:0 7px;vertical-align:2px}
 .tk-side{display:flex;align-items:center;gap:18px;flex-shrink:0;font-size:13px;color:var(--ink2)}
 .tk-own{display:inline-flex;align-items:center;gap:6px;min-width:96px}
@@ -1071,6 +1074,22 @@ const toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m;};
 const t12=t=>{let [h,m]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return h+(m?':'+String(m).padStart(2,'0'):'')+ap;};
 const cnt=(arr,f)=>{const o={};arr.forEach(x=>{const k=f(x);o[k]=(o[k]||0)+1;});return o;};
 
+// ---- pages for the Provider Status tables: 10 rows a page, the pager shows only when a table has more ----
+const PG_SIZE=10, PG={};
+function pageTable(t){
+  const rows=[...t.rows].filter(r=>r.querySelector('td')), wrap=t.closest('.tablewrap')||t;
+  let bar=wrap.nextElementSibling;
+  if(!(bar&&bar.classList.contains('pager')&&bar.dataset.for===t.id)){
+    bar=document.createElement('div'); bar.className='pager'; bar.dataset.for=t.id; wrap.after(bar);
+    bar.addEventListener('click',e=>{ const b=e.target.closest('button[data-p]'); if(!b||b.disabled) return; PG[t.id]=+b.dataset.p; pageTable(t); wrap.scrollIntoView({behavior:'smooth',block:'nearest'}); }); }
+  const n=Math.ceil(rows.length/PG_SIZE);
+  if(n<=1){ rows.forEach(r=>r.hidden=false); bar.hidden=true; return; }
+  const p=Math.min(Math.max(PG[t.id]||0,0),n-1); PG[t.id]=p;   // stays on its page when the data refreshes
+  rows.forEach((r,i)=>r.hidden=Math.floor(i/PG_SIZE)!==p);
+  bar.hidden=false;
+  bar.innerHTML=`<button type="button" data-p="${p-1}"${p?'':' disabled'}>‹ Prev</button><span>${p*PG_SIZE+1}–${Math.min(rows.length,(p+1)*PG_SIZE)} of ${rows.length} · page ${p+1} of ${n}</span><button type="button" data-p="${p+1}"${p<n-1?'':' disabled'}>Next ›</button>`; }
+['psTodo','psProv','lnTable','psAll','jrAll','saProv','saCat','saCred','saAll'].forEach(id=>{ const t=document.getElementById(id); if(!t) return;
+  new MutationObserver(()=>pageTable(t)).observe(t,{childList:true}); pageTable(t); });
 let D, CFG;
 // ---------- time off decision, opened from the buttons in the approver's email ----------
 // Link form: #td/<request id>/<A|R>/<approval key>/<name>/<type>/<from>/<to>?n=<request name> (the last five are for the email
